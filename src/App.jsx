@@ -232,16 +232,29 @@ export const normalizePlayers = (list) =>
     };
   });
 
+// Interleave Indian and Foreign players so no nationality clusters at the start
+const mixByNationality = (list) => {
+  const ind = shufflePlayers(list.filter((p) => p.nat !== 'FOR'));
+  const frn = shufflePlayers(list.filter((p) => p.nat === 'FOR'));
+  const mixed = [];
+  const maxLen = Math.max(ind.length, frn.length);
+  for (let i = 0; i < maxLen; i++) {
+    if (ind[i]) mixed.push(ind[i]);
+    if (frn[i]) mixed.push(frn[i]);
+  }
+  return mixed;
+};
+
 export const buildAuctionQueue = (playersList) => {
-  const marquee = shufflePlayers(playersList.filter((p) => p.base >= 75));
+  const marquee = mixByNationality(playersList.filter((p) => p.base >= 75));
   const marqueeIds = new Set(marquee.map((p) => p.id));
   const rest = playersList.filter((p) => !marqueeIds.has(p.id));
   return [
     ...marquee,
-    ...shufflePlayers(rest.filter((p) => p.pos === 'GK')),
-    ...shufflePlayers(rest.filter((p) => p.pos === 'DEF')),
-    ...shufflePlayers(rest.filter((p) => p.pos === 'MID')),
-    ...shufflePlayers(rest.filter((p) => p.pos === 'FWD')),
+    ...mixByNationality(rest.filter((p) => p.pos === 'GK')),
+    ...mixByNationality(rest.filter((p) => p.pos === 'DEF')),
+    ...mixByNationality(rest.filter((p) => p.pos === 'MID')),
+    ...mixByNationality(rest.filter((p) => p.pos === 'FWD')),
   ];
 };
 
@@ -1415,6 +1428,8 @@ export default function App() {
   // RENDER: LIVE AUCTION ROOM & PITCH VIEW
   // ==========================================================================
   const allTeamsList = Object.values(auctionState?.teams || {});
+  const humanCount = allTeamsList.filter((t) => Boolean(t.ownerUid)).length;
+  const aiCount = allTeamsList.length - humanCount;
   const activeCfg = MODE_CONFIG[auctionState?.gameFormat || 'full'];
   const highestBidderTeam = auctionState?.highestBidder ? auctionState.teams[auctionState.highestBidder] : null;
   const myForeignCount = (myTeam?.players || []).filter((p) => p.nat === 'FOR').length;
@@ -1442,6 +1457,10 @@ export default function App() {
                     {roomCode} <Copy className="w-3 h-3" />
                   </button>
                 )}
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  {humanCount} Human{humanCount !== 1 ? 's' : ''} • {aiCount} AI
+                </span>
               </div>
               <div className="text-[11px] text-slate-400">
                 Lot {Math.min((auctionState?.currentIndex || 0) + 1, auctionState?.queue?.length || 1)} / {auctionState?.queue?.length || 0} • Round {auctionState?.round || 1}
@@ -1756,14 +1775,29 @@ export default function App() {
 
                 {sideTab === 'clubs' && allTeamsList.map((team) => {
                   const forCount = team.players.filter((p) => p.nat === 'FOR').length;
+                  const isHuman = Boolean(team.ownerUid);
+                  const isMe = team.id === myClubId;
                   return (
-                    <div key={team.id} className="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
+                    <div key={team.id} className={`border rounded-2xl p-3 flex items-center justify-between ${
+                      isMe ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-slate-950/80 border-slate-800'
+                    }`}>
                       <div className="flex items-center gap-2.5 min-w-0">
                         <ClubBadge club={team} size="sm" />
                         <div className="min-w-0">
                           <div className="text-xs font-bold text-white truncate flex items-center gap-1.5">
                             {team.short}
-                            {!team.ownerUid && <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">AI</span>}
+                            {isHuman ? (
+                              <span className={`text-[9px] px-1.5 py-0.5 rounded font-black flex items-center gap-1 ${
+                                isMe
+                                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                                  : 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                              }`}>
+                                <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+                                {isMe ? 'YOU' : 'LIVE'}
+                              </span>
+                            ) : (
+                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">AI</span>
+                            )}
                           </div>
                           <div className="text-[10px] text-slate-400">{team.players.length} Players • {forCount} FOR</div>
                         </div>
