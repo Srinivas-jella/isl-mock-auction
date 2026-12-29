@@ -1,0 +1,3862 @@
+[
+  {
+    "id": "pl-1",
+    "name": "Vishal Kaith",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-2",
+    "name": "Syed Zahid",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-3",
+    "name": "Priyansh Dubey",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-4",
+    "name": "Thangjam Roshan Singh",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-5",
+    "name": "Samir Zeljkovic",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "MBSG",
+    "valueLakh": 440,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-6",
+    "name": "Mehtab Singh",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-7",
+    "name": "Alberto Rodríguez",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "MBSG",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-8",
+    "name": "Alex Saji",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-9",
+    "name": "Tekcham Abhishek Singh",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 248,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-10",
+    "name": "Subhasish Bose",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-11",
+    "name": "Asish Rai",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 138,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-12",
+    "name": "Rahul Bheke",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-13",
+    "name": "Deepak Tangri",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-14",
+    "name": "Miguel Figueira",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "MBSG",
+    "valueLakh": 605,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-15",
+    "name": "Apuia",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 248,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-16",
+    "name": "Anirudh Thapa",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-17",
+    "name": "Abhishek Suryavanshi",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-18",
+    "name": "Sahal Abdul Samad",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-19",
+    "name": "Dejan Drazic",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "MBSG",
+    "valueLakh": 550,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-20",
+    "name": "Liston Colaco",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-21",
+    "name": "Sayan Banerjee",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-22",
+    "name": "Lallianzuala Chhangte",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-23",
+    "name": "Manvir Singh",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-24",
+    "name": "Jamie Maclaren",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "MBSG",
+    "valueLakh": 770,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-25",
+    "name": "Lee Erwin",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "MBSG",
+    "valueLakh": 385,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-26",
+    "name": "Suhail Ahmad Bhat",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-27",
+    "name": "Kiyan Nassiri",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MBSG",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-28",
+    "name": "Phurba Lachenpa",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-29",
+    "name": "Prabhsukhan Singh Gill",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-30",
+    "name": "Gourab Shaw",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-31",
+    "name": "Joseph Justin",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-32",
+    "name": "Anwar Ali",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-33",
+    "name": "Diego Zivulic",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "EBFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-34",
+    "name": "Lalchungnunga",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-35",
+    "name": "Nacho Monsalve",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "EBFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-36",
+    "name": "Narender Gahlot",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-37",
+    "name": "Martand Raina",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-38",
+    "name": "Sonam Tsewang Lhokham",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-39",
+    "name": "Jay Gupta",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-40",
+    "name": "Sandip Mandi",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-41",
+    "name": "Boris Singh",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-42",
+    "name": "Hardik Bhatt",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-43",
+    "name": "Mohammed Rashid",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "EBFC",
+    "valueLakh": 440,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-44",
+    "name": "Jeakson Singh",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-45",
+    "name": "Rohit Kumar",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-46",
+    "name": "Souvik Chakrabarti",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-47",
+    "name": "Danish Farooq",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-48",
+    "name": "Raynier Fernandes",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-49",
+    "name": "Asif Khan",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-50",
+    "name": "Dani Ramírez",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "EBFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-51",
+    "name": "Bipin Singh",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-52",
+    "name": "Vishnu P V",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-53",
+    "name": "Naorem Mahesh Singh",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 138,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-54",
+    "name": "Rohit Danu",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-55",
+    "name": "Chris Ikonomidis",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "EBFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-56",
+    "name": "Jesin TK",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-57",
+    "name": "Aké Loba",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "EBFC",
+    "valueLakh": 660,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-58",
+    "name": "Nsungusi Effiong",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "EBFC",
+    "valueLakh": 330,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-59",
+    "name": "Edmund Lalrindika",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-60",
+    "name": "David Lalhlansanga",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "EBFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-61",
+    "name": "Łukasz Zwoliński",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "EBFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-62",
+    "name": "Amrinder Singh",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-63",
+    "name": "Arsh Shaikh",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-64",
+    "name": "Alsabith ST",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-65",
+    "name": "Jaganath Jayan",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-66",
+    "name": "James Bolton",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "KBFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-67",
+    "name": "Fallou Ndiaye",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "KBFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-68",
+    "name": "Hormipam Ruivah",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 138,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-69",
+    "name": "Bikash Yumnam",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 138,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-70",
+    "name": "Sumit Sharma",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-71",
+    "name": "Huidrom Naocha Singh",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-72",
+    "name": "Aibanbha Dohling",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-73",
+    "name": "Likmabam Rakesh",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-74",
+    "name": "Amey Ranawade",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-75",
+    "name": "Sandeep Singh",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-76",
+    "name": "Freddy Lallawmawma",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-77",
+    "name": "Sahil Tavora",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-78",
+    "name": "Paul Ramfangzauva",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-79",
+    "name": "Joel Lalramengmawia",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-80",
+    "name": "Nebojsa Kosovic",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "KBFC",
+    "valueLakh": 440,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-81",
+    "name": "Vibin Mohanan",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-82",
+    "name": "Adrián Luna",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "KBFC",
+    "valueLakh": 440,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-83",
+    "name": "Ebindas Y",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-84",
+    "name": "Andre Green",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "KBFC",
+    "valueLakh": 248,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-85",
+    "name": "Sanan Mohammed K",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-86",
+    "name": "Korou Singh",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 138,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-87",
+    "name": "Mohammed Yasir",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-88",
+    "name": "Momo Yansane",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "KBFC",
+    "valueLakh": 275,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-89",
+    "name": "Sreekuttan M S",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-90",
+    "name": "Ramhlunchhunga",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "KBFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-91",
+    "name": "Gurmeet Singh",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-92",
+    "name": "Dipesh Chauhan",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-93",
+    "name": "Mohanraj K",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-94",
+    "name": "Pramveer",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-95",
+    "name": "Dinesh Singh",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-96",
+    "name": "Eneko Satrústegui",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "NEUFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-97",
+    "name": "Shubham Poonia",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-98",
+    "name": "Buanthanglun Samte",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-99",
+    "name": "Tondonba Singh",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-100",
+    "name": "Asheer Akhtar",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-101",
+    "name": "Nikhil Barla",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-102",
+    "name": "Robin Yadav",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-103",
+    "name": "Mayakkannan Muthu",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-104",
+    "name": "Macarton Louis Nickson",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-105",
+    "name": "Mohammed Arshaf A K",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-106",
+    "name": "Saikom Thoiba Singh",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-107",
+    "name": "Danny Meitei",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-108",
+    "name": "Mark Zothanpuia",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-109",
+    "name": "Abdul Rabeeh A K",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "NEUFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-110",
+    "name": "Antonio Moyano",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "NEUFC",
+    "valueLakh": 358,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-111",
+    "name": "Nikola Ninkovic",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "PFC",
+    "valueLakh": 138,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-112",
+    "name": "Parthib Gogoi",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 138,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-113",
+    "name": "Redeem Tlang",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-114",
+    "name": "Ethyan González",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "PFC",
+    "valueLakh": 440,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-115",
+    "name": "Alaeddine Ajaraie",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "PFC",
+    "valueLakh": 330,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-116",
+    "name": "Jithin M.S",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-117",
+    "name": "Lalrinzuala Lalbiaknia",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-118",
+    "name": "CK Aman",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-119",
+    "name": "Tanbir Dey",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-120",
+    "name": "Arshdeep Singh",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-121",
+    "name": "Muheet Shabir",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-122",
+    "name": "Ayush Deshwal",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-123",
+    "name": "Aryaman Bengani",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-124",
+    "name": "Ngarin Shaiza",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-125",
+    "name": "Thoungamba Singh",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-126",
+    "name": "Karish Soram",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-127",
+    "name": "Mohammed Sohel Khan",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-128",
+    "name": "Patrick Bahanack",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "PFC",
+    "valueLakh": 303,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-129",
+    "name": "Bijoy Varghese",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-130",
+    "name": "Suresh Meitei",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-131",
+    "name": "Muhammad Uvais",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-132",
+    "name": "Mickaël Malsa",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "PFC",
+    "valueLakh": 275,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-133",
+    "name": "Nikhil Prabhu",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-134",
+    "name": "Ricky Shabong",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-135",
+    "name": "Manglenthang Kipgen",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-136",
+    "name": "Laishram Rishikanta Meitei",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-137",
+    "name": "Bishu Sharma",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-138",
+    "name": "Arshvir Singh",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-139",
+    "name": "Vinit Rai",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-140",
+    "name": "Mohammad Inam",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-141",
+    "name": "Khaimin Lhungdim",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-142",
+    "name": "Leon Augustine",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-143",
+    "name": "Singamayum Shami",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-144",
+    "name": "Princeton Rebello",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-145",
+    "name": "Diego Raposo",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "PFC",
+    "valueLakh": 330,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-146",
+    "name": "Gurkirat Singh",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-147",
+    "name": "Sagolsem Bikash Singh",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-148",
+    "name": "Alfred Planas",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "PFC",
+    "valueLakh": 248,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-149",
+    "name": "Konsam Sanathoi Singh",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-150",
+    "name": "Ninthoi Meetei",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-151",
+    "name": "Raphaël Messi Bouli",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "PFC",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-152",
+    "name": "Muhammad Suhail F",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-153",
+    "name": "Vishal Yadav",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "PFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-154",
+    "name": "Gurpreet Singh Sandhu",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-155",
+    "name": "Lalthuammawia Ralte",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-156",
+    "name": "Sahil Poonia",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-157",
+    "name": "Aheibam Suraj Singh",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-158",
+    "name": "Menno Koch",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "BFC",
+    "valueLakh": 303,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-159",
+    "name": "Sandro Embaló",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "BFC",
+    "valueLakh": 248,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-160",
+    "name": "Chinglensana Singh",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-161",
+    "name": "Takhellambam Bungson Singh",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-162",
+    "name": "Naorem Roshan Singh",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-163",
+    "name": "Nikhil Poojary",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-164",
+    "name": "Ricky Meetei",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-165",
+    "name": "Lalremtluanga F",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-166",
+    "name": "Suresh Singh",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-167",
+    "name": "Manuel de Iriondo",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "BFC",
+    "valueLakh": 138,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-168",
+    "name": "Ningthoukhongjam Rishi Singh",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-169",
+    "name": "Takhellambam Bobbish",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-170",
+    "name": "Yaipharemba Chingakham",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-171",
+    "name": "Vinith Venkatesh",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-172",
+    "name": "MD Arbash",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-173",
+    "name": "Chingambam Shivaldo Singh",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-174",
+    "name": "Ashique Kuruniyan",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-175",
+    "name": "Borja Martínez",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "BFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-176",
+    "name": "Monirul Molla",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-177",
+    "name": "Ryan Williams",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 275,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-178",
+    "name": "Soham Varshneya",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-179",
+    "name": "Mihailo Perovic",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "BFC",
+    "valueLakh": 248,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-180",
+    "name": "Siva Sakthi N",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-181",
+    "name": "Sunil Chhetri",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-182",
+    "name": "Harsh Palande",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-183",
+    "name": "Serto Worneilen Kom",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-184",
+    "name": "Taorem Kelvin Singh",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "BFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-185",
+    "name": "Mohammad Nawaz",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 138,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-186",
+    "name": "Samik Mitra",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-187",
+    "name": "Malhar Mohol",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-188",
+    "name": "Emmanuel Imanishimwe",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "CFC",
+    "valueLakh": 303,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-189",
+    "name": "PC Laldinpuia",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-190",
+    "name": "Nuno Reis",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "CFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-191",
+    "name": "Dippendu Biswas",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-192",
+    "name": "Muhammed Saheef",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-193",
+    "name": "Klusner John Manuel Pereira",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-194",
+    "name": "Vignesh D",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-195",
+    "name": "Namgyal Bhutia",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 138,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-196",
+    "name": "Ayush Dev Chhetri",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-197",
+    "name": "Jiteshwor Singh",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-198",
+    "name": "Maheson Tongbram Singh",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-199",
+    "name": "Glan Martins",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-200",
+    "name": "Harmandeep Singh",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-201",
+    "name": "Nitishkumar Meitei Yengkhom",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-202",
+    "name": "Nikola Stojanovic",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "CFC",
+    "valueLakh": 358,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-203",
+    "name": "Lalhriatpuia Chawngthu",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-204",
+    "name": "Madih Talal",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "CFC",
+    "valueLakh": 495,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-205",
+    "name": "Brison Fernandes",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-206",
+    "name": "Bryce Miranda",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-207",
+    "name": "Prakadeswaran S",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-208",
+    "name": "Ramon Tanque",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "CFC",
+    "valueLakh": 303,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-209",
+    "name": "Irfan Yadwad",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-210",
+    "name": "Shubham Rawat",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-211",
+    "name": "Vivek S",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-212",
+    "name": "Bob Jackson",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-213",
+    "name": "Lara Sharma",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-214",
+    "name": "Lionel Daryl Rymmei",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-215",
+    "name": "Sitroy Carvalho",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-216",
+    "name": "Rudra Ved",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-217",
+    "name": "Konsam Akash Singh",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-218",
+    "name": "Álex Zalaya",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "FCG",
+    "valueLakh": 275,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-219",
+    "name": "Sandesh Jhingan",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-220",
+    "name": "Ronney Willson Kharbudon",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-221",
+    "name": "Nim Dorjee Tamang",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-222",
+    "name": "Aakash Sangwan",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-223",
+    "name": "Saveme Tariang",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-224",
+    "name": "Seriton Fernandes",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-225",
+    "name": "Alex Vallejo",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "FCG",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-226",
+    "name": "Muhammad Nemil",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-227",
+    "name": "Prachit Gaonkar",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-228",
+    "name": "Harsh Patre",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-229",
+    "name": "Vellington Fernandes",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-230",
+    "name": "Mervin Domnic Fernandes",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-231",
+    "name": "Franchu",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "FCG",
+    "valueLakh": 275,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-232",
+    "name": "Haobam Tomba Singh",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-233",
+    "name": "Isak Vanlalruatfela",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-234",
+    "name": "Udanta Singh",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-235",
+    "name": "Jorge Ortiz",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "FCG",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-236",
+    "name": "Chiki",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "FCG",
+    "valueLakh": 385,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-237",
+    "name": "KC Malsawmsanga",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-238",
+    "name": "Haodamlian Vaiphei",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "FCG",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-239",
+    "name": "Hrithik Tiwari",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-240",
+    "name": "Sachin Suresh",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-241",
+    "name": "Manas Dubey",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-242",
+    "name": "Vishnuprasath",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-243",
+    "name": "Subham Bhattacharya",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-244",
+    "name": "Raj Kumar Sanyasi",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-245",
+    "name": "Stephen Eze",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "OFC",
+    "valueLakh": 248,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-246",
+    "name": "Moirangthem Thoiba",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 138,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-247",
+    "name": "Saurabh Bhanwala",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-248",
+    "name": "Tejas Krishna",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-249",
+    "name": "Saviour Gama",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-250",
+    "name": "Jeremy Zohminghlua",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-251",
+    "name": "Vanlalzuidika",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-252",
+    "name": "Edwin Sydney Vanspaul",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-253",
+    "name": "Arjun MM",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-254",
+    "name": "Narendra Naik",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-255",
+    "name": "Giorgi Aburjania",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "OFC",
+    "valueLakh": 303,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-256",
+    "name": "Puitea",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-257",
+    "name": "Manu Molina",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "OFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-258",
+    "name": "Aashir Vazhappilli",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-259",
+    "name": "K Lalrinfela",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-260",
+    "name": "Nandha Kumar Sekar",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-261",
+    "name": "Ritwik Das",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-262",
+    "name": "Mahmoud Eid",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "OFC",
+    "valueLakh": 275,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-263",
+    "name": "Rahul KP",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-264",
+    "name": "Imran Khan",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-265",
+    "name": "Nihal Sudeesh",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-266",
+    "name": "Suhair VP",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-267",
+    "name": "Everton",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "OFC",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-268",
+    "name": "Rahim Ali",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-269",
+    "name": "Kartik Hantal",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-270",
+    "name": "Heikrujam Sanathoi Singh",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "OFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-271",
+    "name": "Sayad Bin Abdul Kadir",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-272",
+    "name": "Anuj Kumar",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-273",
+    "name": "Vikram Lahkbir Singh",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-274",
+    "name": "Akshat Gopal Hadkonkar",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-275",
+    "name": "Maibam Deny Singh",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-276",
+    "name": "Sodiq Rasheed",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "CBFC",
+    "valueLakh": 248,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-277",
+    "name": "Alexandre Yeoulé",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "CBFC",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-278",
+    "name": "Melroy Assisi",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-279",
+    "name": "Gaurav Bora",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-280",
+    "name": "Lalbiakhlua",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-281",
+    "name": "Lalremruata",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-282",
+    "name": "Provat Lakra",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-283",
+    "name": "Parag Satish Shrivas",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-284",
+    "name": "Dramane Salou",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "CBFC",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-285",
+    "name": "Joseph Okoro",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "CBFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-286",
+    "name": "Wahengbam Angousana Luwang",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-287",
+    "name": "Danish Aribam",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-288",
+    "name": "Richard Costa",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-289",
+    "name": "Dattaraj Gaonkar",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-290",
+    "name": "Gaurav K",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-291",
+    "name": "Phijam Sanathoi Meetei",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-292",
+    "name": "Pasang Dorjee Tamang",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-293",
+    "name": "Kingslee Fernandes",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-294",
+    "name": "Sebastián Gutiérrez",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "CBFC",
+    "valueLakh": 330,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-295",
+    "name": "Vincy Barretto",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-296",
+    "name": "Trijoy Savio Dias",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-297",
+    "name": "Wayde Lekay",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "CBFC",
+    "valueLakh": 330,
+    "baseLakh": 75
+  },
+  {
+    "id": "pl-298",
+    "name": "John Okoli",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "CBFC",
+    "valueLakh": 275,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-299",
+    "name": "Bogdan Mandic",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "CBFC",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-300",
+    "name": "Anil Gaonkar",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-301",
+    "name": "Stendly Teotonio Fernandes",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-302",
+    "name": "Manvir Singh",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-303",
+    "name": "Moses Lalrinzuala",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-304",
+    "name": "Yohann Victor Britto",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-305",
+    "name": "Freddy Lalrinkima",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "CBFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-306",
+    "name": "Nora Fernandes",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 138,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-307",
+    "name": "Bhabindra Malla Thakuri",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-308",
+    "name": "Vishal Yadav",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-309",
+    "name": "Tajamul Islam",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-310",
+    "name": "Yanglem Sanatomba Singh",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-311",
+    "name": "Akshat Mehra",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-312",
+    "name": "Mohammed Kaif",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-313",
+    "name": "Thokchom Diamond Singh",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-314",
+    "name": "Duván Viáfara",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "SCD",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-315",
+    "name": "Nduka Junior",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "SCD",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-316",
+    "name": "Clarence Fernandes",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-317",
+    "name": "Manoj Mohammad",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-318",
+    "name": "Lamgoulen Gou Hangshing",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 138,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-319",
+    "name": "Ashutosh Mehta",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-320",
+    "name": "Kharon Subba",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-321",
+    "name": "Lalrinliana Hnamte",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-322",
+    "name": "Mohammed Azhar",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-323",
+    "name": "David Richard Ndayishimiye",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "SCD",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-324",
+    "name": "Augustine Lalrochana",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-325",
+    "name": "Juan Peña",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "SCD",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-326",
+    "name": "Mohammed Aimen",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-327",
+    "name": "Sourav K",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-328",
+    "name": "Rodriguinho",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "SCD",
+    "valueLakh": 220,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-329",
+    "name": "Carlos Fortes",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "SCD",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-330",
+    "name": "Joseph Sunny",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-331",
+    "name": "Alan Saji",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "SCD",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-332",
+    "name": "Ashish Sibi",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-333",
+    "name": "TP Rehenesh",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-334",
+    "name": "Ahan Prakash",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-335",
+    "name": "Harsh Kadam",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-336",
+    "name": "Steiner D'Souza",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-337",
+    "name": "Lazar Cirkovic",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "MCFC",
+    "valueLakh": 138,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-338",
+    "name": "Bijay Chhetri",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-339",
+    "name": "Carlos Delgado",
+    "pos": "DEF",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "MCFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-340",
+    "name": "Nathan Asher Rodrigues",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-341",
+    "name": "Akash Mishra",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 193,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-342",
+    "name": "Hridaya Jain",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-343",
+    "name": "Sahil Panwar",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-344",
+    "name": "Amandeep",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-345",
+    "name": "Valpuia",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-346",
+    "name": "Dhruv Alva",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-347",
+    "name": "Zothanpuia",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-348",
+    "name": "Lalnuntluanga",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-349",
+    "name": "Franklin Robin Nazareth",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-350",
+    "name": "Supratim Das",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-351",
+    "name": "Aadil Abdul Aziz Sheikh",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-352",
+    "name": "Sergio Llamas",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "MCFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-353",
+    "name": "Ishaan Shishodia",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-354",
+    "name": "Noufal PN",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 165,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-355",
+    "name": "Brandon Fernandes",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 138,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-356",
+    "name": "Hadrian",
+    "pos": "MID",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "MCFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-357",
+    "name": "Farukh Choudhary",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-358",
+    "name": "Vikram Partap Singh",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 138,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-359",
+    "name": "Leandro Otormín",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "MCFC",
+    "valueLakh": 275,
+    "baseLakh": 40
+  },
+  {
+    "id": "pl-360",
+    "name": "Wilmar Jordán Gil",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "MCFC",
+    "valueLakh": 110,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-361",
+    "name": "Muhammad Ajsal",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-362",
+    "name": "Luka Majcen",
+    "pos": "FWD",
+    "nat": "FOR",
+    "foreign": true,
+    "club": "MCFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-363",
+    "name": "Yuvraj Kadam",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "MCFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-364",
+    "name": "Albino Gomes",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 138,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-365",
+    "name": "Shubham Dhas",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-366",
+    "name": "Mohit Singh Dhami",
+    "pos": "GK",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-367",
+    "name": "Tanush Pandey",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-368",
+    "name": "Nishchal Chandan",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-369",
+    "name": "Wayne Vaz",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-370",
+    "name": "Pratik Chaudhari",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-371",
+    "name": "Gursimrat Singh Gill",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-372",
+    "name": "Leewan Castanha",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-373",
+    "name": "Aritra Das",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-374",
+    "name": "Sajad Hussain Parray",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-375",
+    "name": "Laldinliana Renthlei",
+    "pos": "DEF",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-376",
+    "name": "Jitendra Singh",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-377",
+    "name": "Karthik Panicker",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-378",
+    "name": "Hitesh Sharma",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-379",
+    "name": "Sourav Das",
+    "pos": "MID",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 10,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-380",
+    "name": "Rosenberg Gabriel",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 55,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-381",
+    "name": "Sreekuttan VS",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-382",
+    "name": "Sumeet Passi",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 83,
+    "baseLakh": 20
+  },
+  {
+    "id": "pl-383",
+    "name": "Manvir Singh",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-384",
+    "name": "Ashangbam Aphaoba Singh",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-385",
+    "name": "Thoi Singh",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  },
+  {
+    "id": "pl-386",
+    "name": "Ayush Chhikara",
+    "pos": "FWD",
+    "nat": "IND",
+    "foreign": false,
+    "club": "IKFC",
+    "valueLakh": 28,
+    "baseLakh": 10
+  }
+]
