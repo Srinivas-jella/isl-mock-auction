@@ -9,7 +9,7 @@ import {
   getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged
 } from 'firebase/auth';
 import {
-  getFirestore, doc, setDoc, updateDoc, onSnapshot, getDoc, runTransaction
+  getFirestore, doc, setDoc, updateDoc, onSnapshot, getDoc, runTransaction, deleteField
 } from 'firebase/firestore';
 
 // ============================================================================
@@ -207,13 +207,12 @@ const generateRoomCode = () => {
 export const normalizePlayers = (list) =>
   list.map((p, idx) => {
     const base = getRealisticBasePrice(p);
-    const rawNat = String(p.nat || p.nationality || '').toUpperCase();
+    const rawNat = String(p.nat ?? p.nationality ?? '').trim().toUpperCase();
     const isForeign =
       p.foreign === true ||
       p.isForeign === true ||
       rawNat === 'FOR' ||
-      rawNat === 'FOREIGN' ||
-      (rawNat && !rawNat.includes('IND'));
+      rawNat === 'FOREIGN';
     return {
       ...p,
       id: p.id || `pl-${idx + 1}`,
@@ -259,28 +258,29 @@ export const autoFillShortClubs = (teamsObj, allPlayers, cfg) => {
 
   for (const tid of sortedTeamIds) {
     const team = teams[tid];
+    team.players = team.players || [];
     for (const pos of ['GK', 'DEF', 'MID', 'FWD']) {
-      while ((team.players || []).filter((p) => p.pos === pos).length < cfg.minSquad[pos]) {
-        const canAddForeign = (team.players || []).filter((p) => p.nat === 'FOR').length < cfg.maxForeigners;
+      while (team.players.filter((p) => p.pos === pos).length < cfg.minSquad[pos]) {
+        const canAddForeign = team.players.filter((p) => p.nat === 'FOR').length < cfg.maxForeigners;
         const picked = pickPlayer(pos, canAddForeign) || {
           id: `acad-${tid}-${academyCounter++}`,
           name: `Academy ${pos} ${academyCounter}`,
           pos, nat: 'IND', base: 10, baseLakh: 10, valueLakh: 10, club: team.name,
         };
         team.players.push({ ...picked, price: 10 });
-        team.purse = Math.max(0, team.purse - 10);
+        team.purse = Math.max(0, (team.purse || 0) - 10);
         team.spent = (team.spent || 0) + 10;
       }
     }
-    while ((team.players || []).length < cfg.minSize) {
-      const canAddForeign = (team.players || []).filter((p) => p.nat === 'FOR').length < cfg.maxForeigners;
+    while (team.players.length < cfg.minSize) {
+      const canAddForeign = team.players.filter((p) => p.nat === 'FOR').length < cfg.maxForeigners;
       const picked = pickPlayer(null, canAddForeign) || {
         id: `acad-${tid}-${academyCounter++}`,
         name: `Academy Player ${academyCounter}`,
         pos: 'MID', nat: 'IND', base: 10, baseLakh: 10, valueLakh: 10, club: team.name,
       };
       team.players.push({ ...picked, price: 10 });
-      team.purse = Math.max(0, team.purse - 10);
+      team.purse = Math.max(0, (team.purse || 0) - 10);
       team.spent = (team.spent || 0) + 10;
     }
   }
@@ -346,6 +346,9 @@ export default function App() {
   const [presenceTick, setPresenceTick] = useState(0);
   const [displayTimeLeft, setDisplayTimeLeft] = useState(0);
   const auctionStateRef = useRef(null);
+  const mutedRef = useRef(false);
+  const toastTimerRef = useRef(null);
+  const bannerTimerRef = useRef(null);
   const clockOffsetRef = useRef(0);
   const timerRef = useRef(null);
   const botTimeoutRef = useRef(null);
@@ -360,11 +363,31 @@ export default function App() {
     auctionStateRef.current = auctionState;
   }, [auctionState]);
 
+  useEffect(() => {
+    mutedRef.current = muted;
+  }, [muted]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
+    };
+  }, []);
+
   const notify = (msg, type = 'info') => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({ msg, type, id: Date.now() });
-    setTimeout(() => {
-      setToast((prev) => (prev && Date.now() - prev.id >= 2900 ? null : prev));
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
     }, 3000);
+  };
+
+  const showBanner = (payload) => {
+    if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
+    setBanner(payload);
+    bannerTimerRef.current = setTimeout(() => {
+      setBanner(null);
+    }, 2600);
   };
 
   const playSound = (type, isMuted) => {
@@ -507,29 +530,41 @@ export default function App() {
     const unsubscribe = onSnapshot(
       roomDocRef,
       (snap) => {
-        if (snap.exists()) {
-          const data = snap.data();
-          const refTs = data.lastAction?.ts || data.lastEvent?.ts;
-          if (refTs && Math.abs(refTs - Date.now()) < 60000) {
-            clockOffsetRef.current = refTs - Date.now();
+        if (!snap.exists()) return;
+        const data = snap.data();
+        const prevState = auctionStateRef.current;
+
+        const refTs = data.lastAction?.ts || data.lastEvent?.ts;
+        if (refTs && Math.abs(refTs - Date.now()) < 60000) {
+          const rawOffset = refTs - Date.now();
+          if (Math.abs(rawOffset) > 1500) {
+            clockOffsetRef.current = Math.round(clockOffsetRef.current * 0.7 + rawOffset * 0.3);
           }
-          setAuctionState(data);
-          setPresenceMap(data.presence || {});
-          setIsHost(data.hostUid === user.uid);
-          if (data.status === 'live' && data.endsAt) {
-            setDisplayTimeLeft(Math.max(0, Math.ceil((data.endsAt - syncedNow()) / 1000)));
+        }
+
+        setAuctionState(data);
+        setPresenceMap(data.presence || {});
+        setIsHost(data.hostUid === user.uid);
+
+        if (data.status === 'live' && data.endsAt) {
+          const rem = Math.max(0, Math.ceil((data.endsAt - syncedNow()) / 1000));
+          const prevEndsAt = prevState?.endsAt || 0;
+          const prevIndex = prevState?.currentIndex ?? -1;
+          if (data.currentIndex !== prevIndex || data.endsAt !== prevEndsAt || prevState?.status !== 'live') {
+            setDisplayTimeLeft(rem);
           }
-          if (data.lastEvent && data.lastEvent.ts !== lastEventTsRef.current) {
-            lastEventTsRef.current = data.lastEvent.ts;
-            setBanner(data.lastEvent);
-            playSound(data.lastEvent.type === 'SOLD' ? 'sold' : 'unsold', muted);
-            setTimeout(() => setBanner(null), 2600);
-          }
-          if (data.status === 'live' || data.status === 'paused' || data.status === 'finished') {
-            setScreen('auction');
-          } else if (data.status === 'lobby') {
-            setScreen('mp_lobby');
-          }
+        }
+
+        if (data.lastEvent && data.lastEvent.ts !== lastEventTsRef.current) {
+          lastEventTsRef.current = data.lastEvent.ts;
+          showBanner(data.lastEvent);
+          playSound(data.lastEvent.type === 'SOLD' ? 'sold' : 'unsold', mutedRef.current);
+        }
+
+        if (data.status === 'live' || data.status === 'paused' || data.status === 'finished') {
+          setScreen('auction');
+        } else if (data.status === 'lobby') {
+          setScreen('mp_lobby');
         }
       },
       (err) => {
@@ -538,7 +573,20 @@ export default function App() {
       }
     );
     return () => unsubscribe();
-  }, [mode, roomCode, user, muted]);
+  }, [mode, roomCode, user]);
+
+  const leaveRoom = async () => {
+    if (mode === 'multiplayer' && roomCode && user && db) {
+      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'isl_rooms', roomCode);
+      await updateDoc(roomRef, { [`presence.${user.uid}`]: deleteField() }).catch(() => {});
+    }
+    setMode('solo');
+    setRoomCode('');
+    setIsHost(false);
+    setAuctionState(null);
+    setPresenceMap({});
+    setScreen('home');
+  };
 
   const buildInitialTeams = (clubIds, purse, ownerMap = {}) => {
     const teams = {};
@@ -734,8 +782,12 @@ export default function App() {
 
     if (mode === 'multiplayer' && roomCode && db) {
       const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'isl_rooms', roomCode);
+      let rejectReason = null;
+      let didBid = false;
       try {
         await runTransaction(db, async (tx) => {
+          rejectReason = null;
+          didBid = false;
           const snap = await tx.get(roomRef);
           if (!snap.exists()) return;
           const data = snap.data();
@@ -748,7 +800,7 @@ export default function App() {
           const nextBid = customBidAmount || getNextBidAmount(data.currentBid, Boolean(data.highestBidder), livePlayer);
           const check = canClubBid(team, livePlayer, nextBid, data.highestBidder, liveCfg);
           if (!check.ok) {
-            if (clubId === myClubId) notify(check.reason, 'error');
+            if (clubId === myClubId) rejectReason = check.reason;
             return;
           }
           const newBidEntry = {
@@ -756,20 +808,26 @@ export default function App() {
             clubColor: team.color, clubAccent: team.accent, amount: nextBid, ts: txNow,
           };
           const resetMs = (data.round === 2 ? 8 : liveCfg.bidResetTime) * 1000;
+          const candidateEndsAt = txNow + resetMs;
+          const newEndsAt = Math.min(candidateEndsAt, (data.endsAt || candidateEndsAt) + resetMs);
           tx.update(roomRef, {
             currentBid: nextBid, highestBidder: clubId,
             bidHistory: [newBidEntry, ...(data.bidHistory || [])].slice(0, 12),
-            endsAt: Math.max(data.endsAt || 0, txNow + resetMs),
+            endsAt: newEndsAt,
             lastAction: { type: 'bid', clubId, amount: nextBid, ts: txNow },
           });
+          didBid = true;
         });
-        playSound('bid', muted);
+        if (rejectReason) notify(rejectReason, 'error');
+        if (didBid) playSound('bid', mutedRef.current);
       } catch (err) {
         console.error('Bid transaction error:', err);
       }
       return;
     }
 
+    let soloRejectReason = null;
+    let soloDidBid = false;
     setAuctionState((prev) => {
       if (!prev || prev.status !== 'live' || prev.lotClosed || now >= (prev.endsAt || 0)) return prev;
       const liveCfg = MODE_CONFIG[prev.gameFormat || 'full'];
@@ -779,22 +837,26 @@ export default function App() {
       const nextBid = customBidAmount || getNextBidAmount(prev.currentBid, Boolean(prev.highestBidder), livePlayer);
       const check = canClubBid(team, livePlayer, nextBid, prev.highestBidder, liveCfg);
       if (!check.ok) {
-        if (clubId === myClubId) notify(check.reason, 'error');
+        if (clubId === myClubId) soloRejectReason = check.reason;
         return prev;
       }
-      playSound('bid', muted);
+      soloDidBid = true;
       const newBidEntry = {
         clubId, clubName: team.name, clubShort: team.short,
         clubColor: team.color, clubAccent: team.accent, amount: nextBid, ts: now,
       };
       const resetMs = (prev.round === 2 ? 8 : liveCfg.bidResetTime) * 1000;
+      const candidateEndsAt = now + resetMs;
+      const newEndsAt = Math.min(candidateEndsAt, (prev.endsAt || candidateEndsAt) + resetMs);
       return {
         ...prev, currentBid: nextBid, highestBidder: clubId,
         bidHistory: [newBidEntry, ...(prev.bidHistory || [])].slice(0, 12),
-        endsAt: Math.max(prev.endsAt || 0, now + resetMs),
+        endsAt: newEndsAt,
         lastAction: { type: 'bid', clubId, amount: nextBid, ts: now },
       };
     });
+    if (soloRejectReason) notify(soloRejectReason, 'error');
+    if (soloDidBid) playSound('bid', mutedRef.current);
   };
 
   const finalizeLot = async () => {
@@ -806,7 +868,7 @@ export default function App() {
       const livePlayer = data.queue?.[data.currentIndex];
       if (!livePlayer) return null;
       const nowTs = syncedNow();
-      const teamsCopy = JSON.parse(JSON.stringify(data.teams));
+      const teamsCopy = JSON.parse(JSON.stringify(data.teams || {}));
       const logCopy = [...(data.soldLog || [])];
       const unsoldCopy = [...(data.unsoldQueue || [])];
       const currentRound = data.round || 1;
@@ -816,8 +878,9 @@ export default function App() {
 
       if (winnerId && teamsCopy[winnerId]) {
         const soldPrice = data.currentBid;
-        teamsCopy[winnerId].purse -= soldPrice;
-        teamsCopy[winnerId].spent += soldPrice;
+        teamsCopy[winnerId].players = teamsCopy[winnerId].players || [];
+        teamsCopy[winnerId].purse = (teamsCopy[winnerId].purse || 0) - soldPrice;
+        teamsCopy[winnerId].spent = (teamsCopy[winnerId].spent || 0) + soldPrice;
         teamsCopy[winnerId].players.push({ ...livePlayer, price: soldPrice });
         logCopy.unshift({ status: 'SOLD', player: livePlayer, club: teamsCopy[winnerId], price: soldPrice });
         eventPayload = { type: 'SOLD', player: livePlayer, club: teamsCopy[winnerId], price: soldPrice, ts: nowTs };
@@ -865,6 +928,7 @@ export default function App() {
 
     if (mode === 'multiplayer' && roomCode && db) {
       const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'isl_rooms', roomCode);
+      let committed = false;
       try {
         await runTransaction(db, async (tx) => {
           const snap = await tx.get(roomRef);
@@ -872,22 +936,28 @@ export default function App() {
           const data = snap.data();
           if (data.status !== 'live' || data.lotClosed || syncedNow() < (data.endsAt || 0)) return;
           const result = buildFinalizedPatch(data);
-          if (result) tx.update(roomRef, result.patch);
+          if (result) {
+            tx.update(roomRef, result.patch);
+            committed = true;
+          }
         });
       } catch (err) {
         console.error('Finalize transaction error:', err);
+      } finally {
+        if (!committed) lotClosedRef.current = false;
       }
       return;
     }
 
     const result = buildFinalizedPatch(latest);
     if (result) {
-      playSound(result.eventPayload.type === 'SOLD' ? 'sold' : 'unsold', muted);
-      setBanner(result.eventPayload);
-      setTimeout(() => setBanner(null), 2600);
+      playSound(result.eventPayload.type === 'SOLD' ? 'sold' : 'unsold', mutedRef.current);
+      showBanner(result.eventPayload);
       setPassedLot(false);
       lotClosedRef.current = false;
       setAuctionState((prev) => (prev ? { ...prev, ...result.patch } : prev));
+    } else {
+      lotClosedRef.current = false;
     }
   };
 
@@ -910,7 +980,9 @@ export default function App() {
 
   useEffect(() => {
     if (screen !== 'auction' || !auctionState || auctionState.status !== 'live') return;
-    const delay = mode === 'multiplayer' && !isHost ? 2200 + Math.random() * 1400 : 1000 + Math.random() * 1400;
+    if (mode === 'multiplayer' && !isHost) return;
+
+    const delay = 1100 + Math.random() * 1400;
     botTimeoutRef.current = setTimeout(() => {
       const latest = auctionStateRef.current;
       if (!latest || latest.status !== 'live' || syncedNow() >= (latest.endsAt || 0) - 800) return;
@@ -922,11 +994,11 @@ export default function App() {
         .filter((t) => !t.ownerUid)
         .filter((bot) => {
           if (!canClubBid(bot, livePlayer, nextBid, latest.highestBidder, liveCfg).ok) return false;
-          const posCount = bot.players.filter((p) => p.pos === livePlayer.pos).length;
+          const posCount = (bot.players || []).filter((p) => p.pos === livePlayer.pos).length;
           const valBase = getPlayerValueLakh(livePlayer);
           const urgencyBoost = !latest.highestBidder ? 25 : (posCount < liveCfg.minSquad[livePlayer.pos] ? 40 : -15);
           const maxWilling = Math.max(livePlayer.base, valBase * (0.85 + Math.random() * 0.30) + urgencyBoost);
-          const softCap = bot.players.length < 10 ? bot.purse * 0.30 : bot.purse * 0.55;
+          const softCap = (bot.players || []).length < 10 ? bot.purse * 0.30 : bot.purse * 0.55;
           return nextBid <= Math.min(maxWilling, softCap);
         });
       if (eligible.length > 0) placeBid(eligible[Math.floor(Math.random() * eligible.length)].id);
@@ -1158,7 +1230,7 @@ export default function App() {
                 <Users className="w-3.5 h-3.5 inline mr-1.5 text-emerald-400" />
                 {takenCount} Human{takenCount !== 1 ? 's' : ''} Joined
               </div>
-              <button onClick={() => { setRoomCode(''); setScreen('home'); }} className="text-xs font-bold text-slate-400 hover:text-white px-3 py-1.5 rounded-xl bg-slate-800 cursor-pointer">
+              <button onClick={leaveRoom} className="text-xs font-bold text-slate-400 hover:text-white px-3 py-1.5 rounded-xl bg-slate-800 cursor-pointer">
                 Leave
               </button>
             </div>
@@ -1301,7 +1373,7 @@ export default function App() {
             <button onClick={() => setMuted(!muted)} className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer" title="Toggle Sound">
               {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
-            <button onClick={() => { setScreen('home'); setRoomCode(''); setAuctionState(null); }} className="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 cursor-pointer" title="Leave Room">
+            <button onClick={leaveRoom} className="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 cursor-pointer" title="Leave Room">
               <LogOut className="w-4 h-4" />
             </button>
           </div>
@@ -1330,7 +1402,7 @@ export default function App() {
                   </div>
                   <div className="flex items-center gap-5">
                     <div><div className="text-[10px] uppercase tracking-wider text-slate-400">Purse Left</div><div className="font-black text-emerald-400 text-base">{formatCr(myTeam.purse)}</div></div>
-                    <div><div className="text-[10px] uppercase tracking-wider text-slate-400">Squad</div><div className="font-black text-white text-base">{myTeam.players.length} Players</div></div>
+                    <div><div className="text-[10px] uppercase tracking-wider text-slate-400">Squad</div><div className="font-black text-white text-base">{(myTeam.players || []).length} Players</div></div>
                     <div><div className="text-[10px] uppercase tracking-wider text-slate-400">Foreigners</div><div className={`font-black text-base ${myForeignCount >= activeCfg.maxForeigners ? 'text-rose-400' : 'text-amber-300'}`}>{myForeignCount} / {activeCfg.maxForeigners}</div></div>
                   </div>
                 </div>
@@ -1451,7 +1523,8 @@ export default function App() {
                   )) : <div className="text-center text-xs text-slate-500 py-12">No lots finalized yet.</div>
                 )}
                 {sideTab === 'clubs' && allTeamsList.map((team) => {
-                  const forCount = team.players.filter((p) => p.nat === 'FOR').length;
+                  const players = team.players || [];
+                  const forCount = players.filter((p) => p.nat === 'FOR').length;
                   const isHuman = Boolean(team.ownerUid);
                   const isMe = team.id === myClubId;
                   const liveNow = isUidLive(team.ownerUid);
@@ -1473,7 +1546,7 @@ export default function App() {
                               </span>
                             ) : <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">AI</span>}
                           </div>
-                          <div className="text-[10px] text-slate-400">{team.players.length} Players • {forCount} FOR</div>
+                          <div className="text-[10px] text-slate-400">{players.length} Players • {forCount} FOR</div>
                         </div>
                       </div>
                       <div className="text-right shrink-0">
@@ -1524,8 +1597,8 @@ export default function App() {
               </div>
             </div>
             <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5">
-              <h3 className="text-sm font-black text-white uppercase tracking-wider mb-4">All Drafted Players ({myTeam?.players?.length || 0})</h3>
-              {myTeam?.players?.length > 0 ? (
+              <h3 className="text-sm font-black text-white uppercase tracking-wider mb-4">All Drafted Players ({(myTeam?.players || []).length})</h3>
+              {(myTeam?.players || []).length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   {myTeam.players.map((p) => (
                     <div key={p.id} className="bg-slate-950 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
@@ -1550,7 +1623,7 @@ export default function App() {
             </div>
             <div className="grid grid-cols-3 gap-3 mb-5">
               <div className="bg-slate-950 rounded-2xl p-3 text-center border border-slate-800"><div className="text-[10px] text-slate-400">Score</div><div className="text-2xl font-black text-emerald-400">{clubScores[myClubId]?.total || 0}</div></div>
-              <div className="bg-slate-950 rounded-2xl p-3 text-center border border-slate-800"><div className="text-[10px] text-slate-400">Players</div><div className="text-2xl font-black text-white">{myTeam?.players?.length || 0}</div></div>
+              <div className="bg-slate-950 rounded-2xl p-3 text-center border border-slate-800"><div className="text-[10px] text-slate-400">Players</div><div className="text-2xl font-black text-white">{(myTeam?.players || []).length}</div></div>
               <div className="bg-slate-950 rounded-2xl p-3 text-center border border-slate-800"><div className="text-[10px] text-slate-400">Spent</div><div className="text-lg font-black text-amber-300">{formatCr(myTeam?.spent || 0)}</div></div>
             </div>
             <div className="max-h-48 overflow-y-auto space-y-1.5 mb-5 pr-1">
