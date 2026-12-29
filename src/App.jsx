@@ -39,7 +39,7 @@ const appId = (typeof globalThis !== 'undefined' && globalThis.__app_id)
   : 'isl-mock-auction-v1';
 
 // ============================================================================
-// 2. EXPORTED CORE AUCTION RULES & HELPERS (Reused by test_auction.mjs)
+// 2. EXPORTED CORE AUCTION RULES & HELPERS
 // ============================================================================
 export const ISL_CLUBS = [
   { id: 'MBSG',  name: 'Mohun Bagan SG',     short: 'MBSG',  color: '#881337', accent: '#10b981' },
@@ -60,7 +60,7 @@ export const ISL_CLUBS = [
 ];
 
 export const MAX_PITCH_FOREIGNERS = 4;
-export const DEFAULT_PURSE = 1800; // ₹18 Cr stored in whole lakhs
+export const DEFAULT_PURSE = 1800;
 
 export const MODE_CONFIG = {
   full: {
@@ -224,7 +224,6 @@ export const normalizePlayers = (list) =>
     };
   });
 
-// Strictly interleave Indian and Foreign players 1-to-1 from Lot 1
 export const buildAuctionQueue = (playersList) => {
   const byValueDesc = (a, b) => getPlayerValueLakh(b) - getPlayerValueLakh(a);
   const ind = playersList.filter((p) => p.nat !== 'FOR').sort(byValueDesc);
@@ -450,7 +449,6 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // Auto-rejoin room from URL (?room=ISLxxx) on refresh
   useEffect(() => {
     if (!authReady || !user || !db || autoRejoinAttemptedRef.current) return;
     if (typeof window === 'undefined') return;
@@ -481,7 +479,6 @@ export default function App() {
     })();
   }, [authReady, user]);
 
-  // Sync ?room= in browser URL
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const url = new URL(window.location.href);
@@ -493,7 +490,6 @@ export default function App() {
     window.history.replaceState({}, '', url.toString());
   }, [mode, roomCode]);
 
-  // Heartbeat every 10s + re-evaluate AWAY status every 5s
   useEffect(() => {
     if (mode !== 'multiplayer' || !roomCode || !user || !db) return;
     const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'isl_rooms', roomCode);
@@ -707,9 +703,10 @@ export default function App() {
     const existingIds = Object.keys(teamsCopy);
     const targetSize = auctionState.lobbySize || lobbySize;
     if (fillWithBots && existingIds.length < targetSize) {
+      const needed = targetSize - existingIds.length;
       const available = ISL_CLUBS.filter((c) => !existingIds.includes(c.id))
         .sort(() => 0.5 - Math.random())
-        .slice(0, targetSize - existingIds.length);
+        .slice(0, needed);
       available.forEach((clubObj) => {
         teamsCopy[clubObj.id] = { ...clubObj, purse: auctionState.budget, spent: 0, players: [], ownerUid: null };
       });
