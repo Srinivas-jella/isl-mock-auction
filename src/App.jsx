@@ -39,109 +39,24 @@ const appId = (typeof globalThis !== 'undefined' && globalThis.__app_id)
   : 'isl-mock-auction-v1';
 
 // ============================================================================
-// 2. BUILT-IN REALISTIC ISL PLAYER DATASET (Instant Preview Ready)
-// ============================================================================
-const BUILTIN_ISL_PLAYERS = [
-  // Marquee Forwards (IND & FOR)
-  { id: 'pl-1',  name: 'Sunil Chhetri',          pos: 'FWD', nat: 'IND', club: 'Bengaluru FC',      baseLakh: 90, valueLakh: 360 },
-  { id: 'pl-2',  name: 'Dimitri Petratos',       pos: 'FWD', nat: 'FOR', club: 'Mohun Bagan SG',    baseLakh: 95, valueLakh: 420 },
-  { id: 'pl-3',  name: 'Lallianzuala Chhangte',  pos: 'FWD', nat: 'IND', club: 'Mumbai City FC',    baseLakh: 90, valueLakh: 380 },
-  { id: 'pl-4',  name: 'Jason Cummings',         pos: 'FWD', nat: 'FOR', club: 'Mohun Bagan SG',    baseLakh: 90, valueLakh: 400 },
-  { id: 'pl-5',  name: 'Manvir Singh',           pos: 'FWD', nat: 'IND', club: 'Mohun Bagan SG',    baseLakh: 75, valueLakh: 310 },
-  { id: 'pl-6',  name: 'Roy Krishna',            pos: 'FWD', nat: 'FOR', club: 'Odisha FC',         baseLakh: 85, valueLakh: 360 },
-  { id: 'pl-7',  name: 'Liston Colaco',          pos: 'FWD', nat: 'IND', club: 'Mohun Bagan SG',    baseLakh: 80, valueLakh: 330 },
-  { id: 'pl-8',  name: 'Noah Sadaoui',           pos: 'FWD', nat: 'FOR', club: 'Kerala Blasters',   baseLakh: 85, valueLakh: 370 },
-  { id: 'pl-9',  name: 'Vikram Partap Singh',    pos: 'FWD', nat: 'IND', club: 'Mumbai City FC',    baseLakh: 60, valueLakh: 240 },
-  { id: 'pl-10', name: 'Alaeddine Ajaraie',      pos: 'FWD', nat: 'FOR', club: 'NorthEast Utd',     baseLakh: 85, valueLakh: 380 },
-  { id: 'pl-11', name: 'Diego Mauricio',         pos: 'FWD', nat: 'FOR', club: 'Odisha FC',         baseLakh: 80, valueLakh: 340 },
-  { id: 'pl-12', name: 'Ishan Pandita',          pos: 'FWD', nat: 'IND', club: 'Kerala Blasters',   baseLakh: 40, valueLakh: 160 },
-  { id: 'pl-13', name: 'Luka Majcen',            pos: 'FWD', nat: 'FOR', club: 'Punjab FC',         baseLakh: 60, valueLakh: 250 },
-  { id: 'pl-14', name: 'Rahim Ali',              pos: 'FWD', nat: 'IND', club: 'Odisha FC',         baseLakh: 35, valueLakh: 130 },
-  { id: 'pl-15', name: 'Jesus Jimenez',          pos: 'FWD', nat: 'FOR', club: 'Kerala Blasters',   baseLakh: 75, valueLakh: 320 },
-  { id: 'pl-16', name: 'Sivasakthi Narayanan',   pos: 'FWD', nat: 'IND', club: 'Bengaluru FC',      baseLakh: 40, valueLakh: 165 },
-  { id: 'pl-17', name: 'Armando Sadiku',         pos: 'FWD', nat: 'FOR', club: 'FC Goa',            baseLakh: 75, valueLakh: 310 },
-  { id: 'pl-18', name: 'David Lalhlansanga',     pos: 'FWD', nat: 'IND', club: 'East Bengal FC',    baseLakh: 30, valueLakh: 120 },
-
-  // Midfielders (IND & FOR)
-  { id: 'pl-19', name: 'Anirudh Thapa',          pos: 'MID', nat: 'IND', club: 'Mohun Bagan SG',    baseLakh: 80, valueLakh: 330 },
-  { id: 'pl-20', name: 'Hugo Boumous',           pos: 'MID', nat: 'FOR', club: 'Odisha FC',         baseLakh: 85, valueLakh: 360 },
-  { id: 'pl-21', name: 'Sahal Abdul Samad',      pos: 'MID', nat: 'IND', club: 'Mohun Bagan SG',    baseLakh: 80, valueLakh: 320 },
-  { id: 'pl-22', name: 'Adrian Luna',            pos: 'MID', nat: 'FOR', club: 'Kerala Blasters',   baseLakh: 90, valueLakh: 410 },
-  { id: 'pl-23', name: 'Brandon Fernandes',      pos: 'MID', nat: 'IND', club: 'Mumbai City FC',    baseLakh: 75, valueLakh: 310 },
-  { id: 'pl-24', name: 'Greg Stewart',           pos: 'MID', nat: 'FOR', club: 'Mohun Bagan SG',    baseLakh: 85, valueLakh: 370 },
-  { id: 'pl-25', name: 'Apuia Ralte',            pos: 'MID', nat: 'IND', club: 'Mohun Bagan SG',    baseLakh: 80, valueLakh: 340 },
-  { id: 'pl-26', name: 'Ahmed Jahouh',           pos: 'MID', nat: 'FOR', club: 'Odisha FC',         baseLakh: 75, valueLakh: 300 },
-  { id: 'pl-27', name: 'Suresh Singh Wangjam',   pos: 'MID', nat: 'IND', club: 'Bengaluru FC',      baseLakh: 60, valueLakh: 250 },
-  { id: 'pl-28', name: 'Borja Herrera',          pos: 'MID', nat: 'FOR', club: 'FC Goa',            baseLakh: 65, valueLakh: 260 },
-  { id: 'pl-29', name: 'Jeakson Singh',          pos: 'MID', nat: 'IND', club: 'East Bengal FC',    baseLakh: 60, valueLakh: 240 },
-  { id: 'pl-30', name: 'Saul Crespo',            pos: 'MID', nat: 'FOR', club: 'East Bengal FC',    baseLakh: 65, valueLakh: 265 },
-  { id: 'pl-31', name: 'Mahesh Singh Naorem',    pos: 'MID', nat: 'IND', club: 'East Bengal FC',    baseLakh: 65, valueLakh: 270 },
-  { id: 'pl-32', name: 'Madih Talal',            pos: 'MID', nat: 'FOR', club: 'East Bengal FC',    baseLakh: 70, valueLakh: 280 },
-  { id: 'pl-33', name: 'Nikhil Poojary',         pos: 'MID', nat: 'IND', club: 'Bengaluru FC',      baseLakh: 45, valueLakh: 175 },
-  { id: 'pl-34', name: 'Yoell van Nieff',        pos: 'MID', nat: 'FOR', club: 'Mumbai City FC',    baseLakh: 55, valueLakh: 220 },
-  { id: 'pl-35', name: 'Vibin Mohanan',          pos: 'MID', nat: 'IND', club: 'Kerala Blasters',   baseLakh: 35, valueLakh: 145 },
-  { id: 'pl-36', name: 'Carl McHugh',            pos: 'MID', nat: 'FOR', club: 'FC Goa',            baseLakh: 50, valueLakh: 205 },
-  { id: 'pl-37', name: 'Deepak Tangri',          pos: 'MID', nat: 'IND', club: 'Mohun Bagan SG',    baseLakh: 35, valueLakh: 135 },
-  { id: 'pl-38', name: 'Javi Hernandez',         pos: 'MID', nat: 'FOR', club: 'Jamshedpur FC',     baseLakh: 60, valueLakh: 240 },
-
-  // Defenders (IND & FOR)
-  { id: 'pl-39', name: 'Sandesh Jhingan',        pos: 'DEF', nat: 'IND', club: 'FC Goa',            baseLakh: 75, valueLakh: 300 },
-  { id: 'pl-40', name: 'Alberto Rodriguez',      pos: 'DEF', nat: 'FOR', club: 'Mohun Bagan SG',    baseLakh: 75, valueLakh: 310 },
-  { id: 'pl-41', name: 'Subhasish Bose',         pos: 'DEF', nat: 'IND', club: 'Mohun Bagan SG',    baseLakh: 65, valueLakh: 260 },
-  { id: 'pl-42', name: 'Odei Onaindia',          pos: 'DEF', nat: 'FOR', club: 'FC Goa',            baseLakh: 60, valueLakh: 235 },
-  { id: 'pl-43', name: 'Rahul Bheke',            pos: 'DEF', nat: 'IND', club: 'Bengaluru FC',      baseLakh: 55, valueLakh: 220 },
-  { id: 'pl-44', name: 'Tiri',                   pos: 'DEF', nat: 'FOR', club: 'Mumbai City FC',    baseLakh: 60, valueLakh: 240 },
-  { id: 'pl-45', name: 'Akash Mishra',           pos: 'DEF', nat: 'IND', club: 'Mumbai City FC',    baseLakh: 65, valueLakh: 270 },
-  { id: 'pl-46', name: 'Mourtada Fall',          pos: 'DEF', nat: 'FOR', club: 'Odisha FC',         baseLakh: 65, valueLakh: 260 },
-  { id: 'pl-47', name: 'Mehtab Singh',           pos: 'DEF', nat: 'IND', club: 'Mumbai City FC',    baseLakh: 50, valueLakh: 205 },
-  { id: 'pl-48', name: 'Hector Yuste',           pos: 'DEF', nat: 'FOR', club: 'East Bengal FC',    baseLakh: 55, valueLakh: 215 },
-  { id: 'pl-49', name: 'Jay Gupta',              pos: 'DEF', nat: 'IND', club: 'FC Goa',            baseLakh: 40, valueLakh: 165 },
-  { id: 'pl-50', name: 'Michel Zabaco',          pos: 'DEF', nat: 'FOR', club: 'NorthEast Utd',     baseLakh: 50, valueLakh: 195 },
-  { id: 'pl-51', name: 'Anwar Ali',              pos: 'DEF', nat: 'IND', club: 'East Bengal FC',    baseLakh: 70, valueLakh: 290 },
-  { id: 'pl-52', name: 'Pritam Kotal',           pos: 'DEF', nat: 'IND', club: 'Kerala Blasters',   baseLakh: 45, valueLakh: 175 },
-  { id: 'pl-53', name: 'Roshan Singh',           pos: 'DEF', nat: 'IND', club: 'Bengaluru FC',      baseLakh: 40, valueLakh: 160 },
-  { id: 'pl-54', name: 'Milos Drincic',          pos: 'DEF', nat: 'FOR', club: 'Kerala Blasters',   baseLakh: 50, valueLakh: 195 },
-  { id: 'pl-55', name: 'Asish Rai',              pos: 'DEF', nat: 'IND', club: 'Mohun Bagan SG',    baseLakh: 40, valueLakh: 155 },
-  { id: 'pl-56', name: 'Tom Aldred',             pos: 'DEF', nat: 'FOR', club: 'Mohun Bagan SG',    baseLakh: 55, valueLakh: 220 },
-  { id: 'pl-57', name: 'Chinglensana Singh',     pos: 'DEF', nat: 'IND', club: 'Bengaluru FC',      baseLakh: 40, valueLakh: 150 },
-  { id: 'pl-58', name: 'Nikhil Prabhu',          pos: 'DEF', nat: 'IND', club: 'Punjab FC',         baseLakh: 30, valueLakh: 115 },
-  { id: 'pl-59', name: 'Hormipam Ruivah',        pos: 'DEF', nat: 'IND', club: 'Kerala Blasters',   baseLakh: 35, valueLakh: 140 },
-  { id: 'pl-60', name: 'Jerry Lalrinzuala',      pos: 'DEF', nat: 'IND', club: 'Odisha FC',         baseLakh: 35, valueLakh: 130 },
-
-  // Goalkeepers (IND)
-  { id: 'pl-61', name: 'Gurpreet Singh Sandhu',  pos: 'GK',  nat: 'IND', club: 'Bengaluru FC',      baseLakh: 70, valueLakh: 280 },
-  { id: 'pl-62', name: 'Vishal Kaith',           pos: 'GK',  nat: 'IND', club: 'Mohun Bagan SG',    baseLakh: 65, valueLakh: 260 },
-  { id: 'pl-63', name: 'Amrinder Singh',         pos: 'GK',  nat: 'IND', club: 'Odisha FC',         baseLakh: 50, valueLakh: 200 },
-  { id: 'pl-64', name: 'Phurba Lachenpa',        pos: 'GK',  nat: 'IND', club: 'Mumbai City FC',    baseLakh: 45, valueLakh: 185 },
-  { id: 'pl-65', name: 'Prabhsukhan Singh Gill', pos: 'GK',  nat: 'IND', club: 'East Bengal FC',    baseLakh: 40, valueLakh: 160 },
-  { id: 'pl-66', name: 'Laxmikant Kattimani',    pos: 'GK',  nat: 'IND', club: 'FC Goa',            baseLakh: 30, valueLakh: 115 },
-  { id: 'pl-67', name: 'Sachin Suresh',          pos: 'GK',  nat: 'IND', club: 'Kerala Blasters',   baseLakh: 30, valueLakh: 120 },
-  { id: 'pl-68', name: 'Albino Gomes',           pos: 'GK',  nat: 'IND', club: 'Jamshedpur FC',     baseLakh: 25, valueLakh: 100 },
-  { id: 'pl-69', name: 'Gurmeet Singh',          pos: 'GK',  nat: 'IND', club: 'NorthEast Utd',     baseLakh: 25, valueLakh: 105 },
-  { id: 'pl-70', name: 'Ravi Kumar',             pos: 'GK',  nat: 'IND', club: 'Punjab FC',         baseLakh: 20, valueLakh: 85 },
-  { id: 'pl-71', name: 'Samik Mitra',            pos: 'GK',  nat: 'IND', club: 'Chennaiyin FC',     baseLakh: 20, valueLakh: 80 },
-  { id: 'pl-72', name: 'Arindam Bhattacharja',   pos: 'GK',  nat: 'IND', club: 'Inter Kashi',       baseLakh: 20, valueLakh: 75 },
-];
-
-// ============================================================================
-// 3. CORE AUCTION RULES & HELPERS
+// 2. EXPORTED CORE AUCTION RULES & HELPERS (Reused by test_auction.mjs)
 // ============================================================================
 export const ISL_CLUBS = [
-  { id: 'MBSG',  name: 'Mohun Bagan SG',      short: 'MBSG',  color: '#881337', accent: '#10b981' },
-  { id: 'EBFC',  name: 'East Bengal FC',      short: 'EBFC',  color: '#991b1b', accent: '#f59e0b' },
-  { id: 'KBFC',  name: 'Kerala Blasters',     short: 'KBFC',  color: '#ca8a04', accent: '#facc15' },
-  { id: 'NEUFC', name: 'NorthEast Utd',       short: 'NEUFC', color: '#171717', accent: '#ef4444' },
-  { id: 'PFC',   name: 'Punjab FC',           short: 'PFC',   color: '#9a3412', accent: '#fbbf24' },
-  { id: 'BFC',   name: 'Bengaluru FC',        short: 'BFC',   color: '#1e3a8a', accent: '#60a5fa' },
-  { id: 'CFC',   name: 'Chennaiyin FC',       short: 'CFC',   color: '#1d4ed8', accent: '#93c5fd' },
-  { id: 'FCG',   name: 'FC Goa',              short: 'FCG',   color: '#c2410c', accent: '#fb923c' },
-  { id: 'OFC',   name: 'Odisha FC',           short: 'OFC',   color: '#4c1d95', accent: '#a78bfa' },
-  { id: 'CBFC',  name: 'Churchill Brothers',  short: 'CBFC',  color: '#991b1b', accent: '#f8fafc' },
-  { id: 'SCD',   name: 'Sporting Club Delhi', short: 'SCD',   color: '#0f766e', accent: '#5eead4' },
-  { id: 'MCFC',  name: 'Mumbai City FC',      short: 'MCFC',  color: '#0284c7', accent: '#38bdf8' },
-  { id: 'IKFC',  name: 'Inter Kashi',         short: 'IKFC',  color: '#c2410c', accent: '#fde047' },
-  { id: 'HFC',   name: 'Hyderabad FC',        short: 'HFC',   color: '#854d0e', accent: '#facc15' },
-  { id: 'JFC',   name: 'Jamshedpur FC',       short: 'JFC',   color: '#7f1d1d', accent: '#3b82f6' },
+  { id: 'MBSG',  name: 'Mohun Bagan SG',     short: 'MBSG',  color: '#881337', accent: '#10b981' },
+  { id: 'EBFC',  name: 'East Bengal FC',     short: 'EBFC',  color: '#991b1b', accent: '#f59e0b' },
+  { id: 'KBFC',  name: 'Kerala Blasters',    short: 'KBFC',  color: '#ca8a04', accent: '#facc15' },
+  { id: 'NEUFC', name: 'NorthEast Utd',      short: 'NEUFC', color: '#171717', accent: '#ef4444' },
+  { id: 'PFC',   name: 'Punjab FC',          short: 'PFC',   color: '#9a3412', accent: '#fbbf24' },
+  { id: 'BFC',   name: 'Bengaluru FC',       short: 'BFC',   color: '#1e3a8a', accent: '#60a5fa' },
+  { id: 'CFC',   name: 'Chennaiyin FC',      short: 'CFC',   color: '#1d4ed8', accent: '#93c5fd' },
+  { id: 'FCG',   name: 'FC Goa',             short: 'FCG',   color: '#c2410c', accent: '#fb923c' },
+  { id: 'OFC',   name: 'Odisha FC',          short: 'OFC',   color: '#4c1d95', accent: '#a78bfa' },
+  { id: 'CBFC',  name: 'Churchill Brothers', short: 'CBFC',  color: '#991b1b', accent: '#f8fafc' },
+  { id: 'SCD',   name: 'Sporting Club Delhi',short: 'SCD',   color: '#0f766e', accent: '#5eead4' },
+  { id: 'MCFC',  name: 'Mumbai City FC',     short: 'MCFC',  color: '#0284c7', accent: '#38bdf8' },
+  { id: 'IKFC',  name: 'Inter Kashi',        short: 'IKFC',  color: '#c2410c', accent: '#fde047' },
+  { id: 'HFC',   name: 'Hyderabad FC',       short: 'HFC',   color: '#854d0e', accent: '#facc15' },
+  { id: 'JFC',   name: 'Jamshedpur FC',      short: 'JFC',   color: '#7f1d1d', accent: '#3b82f6' },
 ];
 
 export const MAX_PITCH_FOREIGNERS = 4;
@@ -289,32 +204,32 @@ const generateRoomCode = () => {
   return code;
 };
 
-const shufflePlayers = (list) => {
-  const arr = [...list];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-};
-
 export const normalizePlayers = (list) =>
   list.map((p, idx) => {
     const base = getRealisticBasePrice(p);
+    const rawNat = String(p.nat || p.nationality || '').toUpperCase();
+    const isForeign =
+      p.foreign === true ||
+      p.isForeign === true ||
+      rawNat === 'FOR' ||
+      rawNat === 'FOREIGN' ||
+      (rawNat && !rawNat.includes('IND'));
     return {
       ...p,
       id: p.id || `pl-${idx + 1}`,
       base,
       baseLakh: base,
       valueLakh: getPlayerValueLakh(p),
-      nat: p.nat || (p.foreign ? 'FOR' : 'IND'),
+      nat: isForeign ? 'FOR' : 'IND',
     };
   });
 
-// Interleave Indian and Foreign players so no nationality clusters at the start
-const mixByNationality = (list) => {
-  const ind = shufflePlayers(list.filter((p) => p.nat !== 'FOR'));
-  const frn = shufflePlayers(list.filter((p) => p.nat === 'FOR'));
+// Strictly interleave Indian and Foreign players 1-to-1 from Lot 1
+export const buildAuctionQueue = (playersList) => {
+  const byValueDesc = (a, b) => getPlayerValueLakh(b) - getPlayerValueLakh(a);
+  const ind = playersList.filter((p) => p.nat !== 'FOR').sort(byValueDesc);
+  const frn = playersList.filter((p) => p.nat === 'FOR').sort(byValueDesc);
+
   const mixed = [];
   const maxLen = Math.max(ind.length, frn.length);
   for (let i = 0; i < maxLen; i++) {
@@ -322,19 +237,6 @@ const mixByNationality = (list) => {
     if (frn[i]) mixed.push(frn[i]);
   }
   return mixed;
-};
-
-export const buildAuctionQueue = (playersList) => {
-  const marquee = mixByNationality(playersList.filter((p) => p.base >= 75));
-  const marqueeIds = new Set(marquee.map((p) => p.id));
-  const rest = playersList.filter((p) => !marqueeIds.has(p.id));
-  return [
-    ...marquee,
-    ...mixByNationality(rest.filter((p) => p.pos === 'GK')),
-    ...mixByNationality(rest.filter((p) => p.pos === 'DEF')),
-    ...mixByNationality(rest.filter((p) => p.pos === 'MID')),
-    ...mixByNationality(rest.filter((p) => p.pos === 'FWD')),
-  ];
 };
 
 export const autoFillShortClubs = (teamsObj, allPlayers, cfg) => {
@@ -411,7 +313,7 @@ const posColor = (pos) => {
 };
 
 // ============================================================================
-// 4. MAIN APPLICATION COMPONENT
+// 3. MAIN APPLICATION COMPONENT
 // ============================================================================
 export default function App() {
   const [user, setUser] = useState(null);
@@ -430,7 +332,9 @@ export default function App() {
   const [lobbySize, setLobbySize] = useState(6);
   const [budget, setBudget] = useState(DEFAULT_PURSE);
   const [gameFormat, setGameFormat] = useState('quick');
-  const [playerPool] = useState(() => normalizePlayers(BUILTIN_ISL_PLAYERS));
+  const [playerPool, setPlayerPool] = useState([]);
+  const [poolStatus, setPoolStatus] = useState('loading');
+  const [poolError, setPoolError] = useState('');
   const [joinCodeInput, setJoinCodeInput] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
   const [loadingRoom, setLoadingRoom] = useState(false);
@@ -492,12 +396,33 @@ export default function App() {
         osc.start();
         osc.stop(ctx.currentTime + 0.25);
       }
-    } catch {
-      // Ignore audio errors on restricted browsers
-    }
+    } catch {}
   };
 
-  // Firebase Auth initialization
+  useEffect(() => {
+    let cancelled = false;
+    setPoolStatus('loading');
+    fetch('./isl_players.json')
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status} — make sure isl_players.json is in your public/ folder.`);
+        return res.json();
+      })
+      .then((data) => {
+        if (cancelled) return;
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error('isl_players.json is empty or not a valid JSON array.');
+        }
+        setPlayerPool(normalizePlayers(data));
+        setPoolStatus('ready');
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setPoolError(err.message || 'Could not load isl_players.json');
+        setPoolStatus('error');
+      });
+    return () => { cancelled = true; };
+  }, []);
+
   useEffect(() => {
     if (!auth) {
       setUser({ uid: 'local-solo-user' });
@@ -556,7 +481,7 @@ export default function App() {
     })();
   }, [authReady, user]);
 
-  // Keep ?room= in sync with the address bar
+  // Sync ?room= in browser URL
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const url = new URL(window.location.href);
@@ -568,7 +493,7 @@ export default function App() {
     window.history.replaceState({}, '', url.toString());
   }, [mode, roomCode]);
 
-  // Presence heartbeat every 10s + re-evaluate AWAY status every 5s
+  // Heartbeat every 10s + re-evaluate AWAY status every 5s
   useEffect(() => {
     if (mode !== 'multiplayer' || !roomCode || !user || !db) return;
     const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'isl_rooms', roomCode);
@@ -579,7 +504,6 @@ export default function App() {
     return () => { clearInterval(hb); clearInterval(tick); };
   }, [mode, roomCode, user]);
 
-  // Multiplayer Firestore realtime listener
   const lastEventTsRef = useRef(0);
   useEffect(() => {
     if (mode !== 'multiplayer' || !roomCode || !user || !db) return;
@@ -659,6 +583,10 @@ export default function App() {
   };
 
   const startSoloAuction = () => {
+    if (poolStatus !== 'ready' || playerPool.length === 0) {
+      notify('Cannot start until isl_players.json loads.', 'error');
+      return;
+    }
     const opponents = ISL_CLUBS.filter((c) => c.id !== selectedClubId)
       .sort(() => 0.5 - Math.random())
       .slice(0, lobbySize - 1)
@@ -686,6 +614,7 @@ export default function App() {
 
   const createMultiplayerRoom = async () => {
     if (!db) return notify('Multiplayer requires Firebase config. Try Solo vs AI Bots!', 'error');
+    if (poolStatus !== 'ready' || playerPool.length === 0) return notify('Cannot create room until isl_players.json loads.', 'error');
     if (!user) return notify('Connecting to server, please wait...', 'error');
 
     setLoadingRoom(true);
@@ -801,7 +730,6 @@ export default function App() {
     }
   };
 
-  // Atomic bidding (allows opening bid at base price)
   const placeBid = async (clubId, customBidAmount = null) => {
     const latest = auctionStateRef.current;
     if (!latest || latest.status !== 'live') return;
@@ -872,7 +800,6 @@ export default function App() {
     });
   };
 
-  // Atomic lot finalization
   const finalizeLot = async () => {
     const latest = auctionStateRef.current;
     if (!latest || latest.status !== 'live') return;
@@ -967,7 +894,6 @@ export default function App() {
     }
   };
 
-  // Host-independent countdown timer
   useEffect(() => {
     if (screen !== 'auction' || !auctionState || auctionState.status !== 'live') return;
     timerRef.current = setInterval(() => {
@@ -985,7 +911,6 @@ export default function App() {
     lotClosedRef.current = false;
   }, [auctionState?.currentIndex, auctionState?.round]);
 
-  // Smart AI Bot bidding
   useEffect(() => {
     if (screen !== 'auction' || !auctionState || auctionState.status !== 'live') return;
     const delay = mode === 'multiplayer' && !isHost ? 2200 + Math.random() * 1400 : 1000 + Math.random() * 1400;
@@ -1029,9 +954,6 @@ export default function App() {
   const totalSquadValue = useMemo(() => (myTeam?.players || []).reduce((s, p) => s + getPlayerValueLakh(p), 0), [myTeam]);
   const clubScores = useMemo(() => computeClubScores(auctionState?.teams), [auctionState?.teams]);
 
-  // ==========================================================================
-  // RENDER: HOME SCREEN
-  // ==========================================================================
   if (screen === 'home') {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between relative overflow-hidden">
@@ -1049,12 +971,22 @@ export default function App() {
             </div>
           </div>
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs font-semibold text-emerald-400">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            {playerPool.length} Players • {ISL_CLUBS.length} Clubs
+            <span className={`w-2 h-2 rounded-full ${poolStatus === 'ready' ? 'bg-emerald-400 animate-pulse' : poolStatus === 'error' ? 'bg-rose-400' : 'bg-amber-400 animate-pulse'}`} />
+            {poolStatus === 'ready' ? `${playerPool.length} Players • ${ISL_CLUBS.length} Clubs` : poolStatus === 'error' ? 'Player file missing' : 'Loading players...'}
           </div>
         </header>
 
         <main className="relative z-10 max-w-6xl w-full mx-auto px-6 py-8 flex-1 flex flex-col justify-center">
+          {poolStatus === 'error' && (
+            <div className="max-w-4xl mx-auto w-full mb-6 p-4 rounded-2xl bg-rose-950/80 border border-rose-500/50 text-rose-200 text-sm flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+              <div>
+                <div className="font-black text-rose-300">Failed to load isl_players.json</div>
+                <div className="text-xs mt-0.5">{poolError}</div>
+              </div>
+            </div>
+          )}
+
           <div className="text-center max-w-2xl mx-auto mb-12">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-5">
               <Flame className="w-3.5 h-3.5" /> Season 2026–27 Draft Edition
@@ -1083,7 +1015,8 @@ export default function App() {
               </div>
               <button
                 onClick={() => setScreen('solo_setup')}
-                className="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-emerald-500/20"
+                disabled={poolStatus !== 'ready'}
+                className="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-emerald-500/20 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Play Solo Auction <ArrowRight className="w-4 h-4" />
               </button>
@@ -1122,7 +1055,7 @@ export default function App() {
                 </div>
               </div>
               <button
-                onClick={createMultiplayerRoom} disabled={loadingRoom || !authReady}
+                onClick={createMultiplayerRoom} disabled={loadingRoom || !authReady || poolStatus !== 'ready'}
                 className="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-amber-500/20 disabled:opacity-40"
               >
                 {loadingRoom ? 'Connecting...' : 'Create Multiplayer Room'} <Sparkles className="w-4 h-4" />
@@ -1139,9 +1072,6 @@ export default function App() {
     );
   }
 
-  // ==========================================================================
-  // RENDER: SOLO SETUP SCREEN
-  // ==========================================================================
   if (screen === 'solo_setup') {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 p-6 flex flex-col items-center justify-center">
@@ -1211,9 +1141,6 @@ export default function App() {
     );
   }
 
-  // ==========================================================================
-  // RENDER: MULTIPLAYER LOBBY
-  // ==========================================================================
   if (screen === 'mp_lobby' && auctionState) {
     const takenCount = Object.values(auctionState.teams || {}).filter((t) => t.ownerUid).length;
     return (
