@@ -213,6 +213,7 @@ export const normalizePlayers = (list) =>
       p.isForeign === true ||
       rawNat === 'FOR' ||
       rawNat === 'FOREIGN';
+
     return {
       ...p,
       id: p.id || `pl-${idx + 1}`,
@@ -228,13 +229,23 @@ export const buildAuctionQueue = (playersList) => {
   const ind = playersList.filter((p) => p.nat !== 'FOR').sort(byValueDesc);
   const frn = playersList.filter((p) => p.nat === 'FOR').sort(byValueDesc);
 
-  const mixed = [];
-  const maxLen = Math.max(ind.length, frn.length);
-  for (let i = 0; i < maxLen; i++) {
-    if (ind[i]) mixed.push(ind[i]);
-    if (frn[i]) mixed.push(frn[i]);
+  const queue = [];
+  let i = 0;
+  let f = 0;
+  let expectInd = true;
+
+  while (i < ind.length || f < frn.length) {
+    if (expectInd) {
+      if (i < ind.length) queue.push(ind[i++]);
+      else queue.push(frn[f++]);
+    } else {
+      if (f < frn.length) queue.push(frn[f++]);
+      else queue.push(ind[i++]);
+    }
+    expectInd = !expectInd;
   }
-  return mixed;
+
+  return queue;
 };
 
 export const autoFillShortClubs = (teamsObj, allPlayers, cfg) => {
