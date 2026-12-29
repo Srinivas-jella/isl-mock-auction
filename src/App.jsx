@@ -361,11 +361,14 @@ export default function App() {
   const [auctionState, setAuctionState] = useState(null);
   const [displayTimeLeft, setDisplayTimeLeft] = useState(0);
   const auctionStateRef = useRef(null);
+  const clockOffsetRef = useRef(0); // Syncs guest clocks to the room's reference time
   const timerRef = useRef(null);
   const botTimeoutRef = useRef(null);
   const lotClosedRef = useRef(false);
   const [passedLot, setPassedLot] = useState(false);
   const [banner, setBanner] = useState(null);
+
+  const syncedNow = () => Date.now() + clockOffsetRef.current;
 
   useEffect(() => {
     auctionStateRef.current = auctionState;
@@ -474,8 +477,17 @@ export default function App() {
       (snap) => {
         if (snap.exists()) {
           const data = snap.data();
+          // Sync local clock offset when room updates with a fresh timestamp
+          const refTs = data.lastAction?.ts || data.lastEvent?.ts;
+          if (refTs && Math.abs(refTs - Date.now()) < 60000) {
+            clockOffsetRef.current = refTs - Date.now();
+          }
           setAuctionState(data);
           setIsHost(data.hostUid === user.uid);
+          if (data.status === 'live' && data.endsAt) {
+            const rem = Math.max(0, Math.ceil((data.endsAt - syncedNow()) / 1000));
+            setDisplayTimeLeft(rem);
+          }
           if (data.lastEvent && data.lastEvent.ts !== lastEventTsRef.current) {
             lastEventTsRef.current = data.lastEvent.ts;
             setBanner(data.lastEvent);
@@ -578,6 +590,7 @@ export default function App() {
 
     setMode('solo');
     setIsHost(true);
+    clockOffsetRef.current = 0;
     setAuctionState(initialState);
     setDisplayTimeLeft(turnSec);
     setActiveTab('auction');
@@ -631,6 +644,7 @@ export default function App() {
       setMode('multiplayer');
       setRoomCode(code);
       setIsHost(true);
+      clockOffsetRef.current = 0;
       setAuctionState(roomData);
       setScreen('mp_lobby');
       notify(`Room ${code} created! Share the code with friends.`, 'success');
@@ -731,11 +745,13 @@ export default function App() {
     try {
       const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'isl_rooms', roomCode);
       const liveCfg = MODE_CONFIG[auctionState.gameFormat || gameFormat];
+      const startNow = syncedNow();
       await updateDoc(roomRef, {
         teams: teamsCopy,
         status: 'live',
         lotClosed: false,
-        endsAt: Date.now() + liveCfg.turnDuration * 1000,
+        endsAt: startNow + liveCfg.turnDuration * 1000,
+        lastAction: { type: 'start', ts: startNow },
       });
       notify('Auction is live!', 'success');
     } catch (err) {
@@ -744,11 +760,11 @@ export default function App() {
     }
   };
 
-  // --- PLACE BID (Transaction checks Date.now() < endsAt + canClubBid) ---
+  // --- PLACE BID (Transaction checks syncedNow() < endsAt + canClubBid) ---
   const placeBid = async (clubId, customBidAmount = null) => {
     const latest = auctionStateRef.current;
     if (!latest || latest.status !== 'live') return;
-    const now = Date.now();
+    const now = syncedNow();
 
     if (mode === 'multiplayer' && roomCode && db) {
       const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'isl_rooms', roomCode);
@@ -757,7 +773,7 @@ export default function App() {
           const snap = await tx.get(roomRef);
           if (!snap.exists()) return;
           const data = snap.data();
-          const txNow = Date.now();
+          const txNow = syncedNow();
           if (data.status !== 'live' || data.lotClosed || txNow >= (data.endsAt || 0)) return;
           const liveCfg = MODE_CONFIG[data.gameFormat || 'full'];
           const livePlayer = data.queue?.[data.currentIndex];
@@ -840,11 +856,12 @@ export default function App() {
   const finalizeLot = async () => {
     const latest = auctionStateRef.current;
     if (!latest || latest.status !== 'live') return;
-    if (Date.now() < (latest.endsAt || 0) || lotClosedRef.current) return;
+    if (syncedNow() < (latest.endsAt || 0) || lotClosedRef.current) return;
 
     const buildFinalizedPatch = (data) => {
       const livePlayer = data.queue?.[data.currentIndex];
       if (!livePlayer) return null;
+      const nowTs = syncedNow();
       const teamsCopy = JSON.parse(JSON.stringify(data.teams));
       const logCopy = [...(data.soldLog || [])];
       const unsoldCopy = [...(data.unsoldQueue || [])];
@@ -860,13 +877,13 @@ export default function App() {
         teamsCopy[winnerId].spent = teamsCopy[winnerId].spent + soldPrice;
         teamsCopy[winnerId].players.push({ ...livePlayer, price: soldPrice });
         logCopy.unshift({ status: 'SOLD', player: livePlayer, club: teamsCopy[winnerId], price: soldPrice });
-        eventPayload = { type: 'SOLD', player: livePlayer, club: teamsCopy[winnerId], price: soldPrice, ts: Date.now() };
+        eventPayload = { type: 'SOLD', player: livePlayer, club: teamsCopy[winnerId], price: soldPrice, ts: nowTs };
       } else {
         if (currentRound === 1) {
           unsoldCopy.push({ ...livePlayer, base: getHalfBasePrice(livePlayer.base) });
         }
         logCopy.unshift({ status: 'UNSOLD', player: livePlayer, club: null, price: 0 });
-        eventPayload = { type: 'UNSOLD', player: livePlayer, club: null, price: 0, ts: Date.now() };
+        eventPayload = { type: 'UNSOLD', player: livePlayer, club: null, price: 0, ts: nowTs };
       }
 
       const nextIndex = data.currentIndex + 1;
@@ -885,7 +902,7 @@ export default function App() {
               currentBid: unsoldCopy[0].base,
               highestBidder: null,
               lotClosed: false,
-              endsAt: Date.now() + 8000,
+              endsAt: nowTs + 8000,
             },
             eventPayload,
           };
@@ -918,7 +935,7 @@ export default function App() {
           currentBid: nextPlayer.base,
           highestBidder: null,
           lotClosed: false,
-          endsAt: Date.now() + nextDuration * 1000,
+          endsAt: nowTs + nextDuration * 1000,
         },
         eventPayload,
       };
@@ -933,7 +950,7 @@ export default function App() {
           const snap = await tx.get(roomRef);
           if (!snap.exists()) return;
           const data = snap.data();
-          if (data.status !== 'live' || data.lotClosed || Date.now() < (data.endsAt || 0)) return;
+          if (data.status !== 'live' || data.lotClosed || syncedNow() < (data.endsAt || 0)) return;
           const result = buildFinalizedPatch(data);
           if (result) tx.update(roomRef, result.patch);
         });
@@ -954,14 +971,14 @@ export default function App() {
     }
   };
 
-  // --- HOST-INDEPENDENT COUNTDOWN TIMER (Computes from endsAt; ANY client can finalize after expiry) ---
+  // --- HOST-INDEPENDENT COUNTDOWN TIMER (Uses syncedNow() so all devices match) ---
   useEffect(() => {
     if (screen !== 'auction' || !auctionState || auctionState.status !== 'live') return;
 
     timerRef.current = setInterval(() => {
       const latest = auctionStateRef.current;
       if (!latest || latest.status !== 'live') return;
-      const rem = Math.max(0, Math.ceil(((latest.endsAt || 0) - Date.now()) / 1000));
+      const rem = Math.max(0, Math.ceil(((latest.endsAt || 0) - syncedNow()) / 1000));
       setDisplayTimeLeft(rem);
       if (rem === 0 && !lotClosedRef.current) {
         finalizeLot();
@@ -986,7 +1003,7 @@ export default function App() {
 
     botTimeoutRef.current = setTimeout(() => {
       const latest = auctionStateRef.current;
-      if (!latest || latest.status !== 'live' || Date.now() >= (latest.endsAt || 0) - 800) return;
+      if (!latest || latest.status !== 'live' || syncedNow() >= (latest.endsAt || 0) - 800) return;
       const liveCfg = MODE_CONFIG[latest.gameFormat || 'full'];
       const livePlayer = latest.queue?.[latest.currentIndex];
       if (!livePlayer) return;
@@ -1458,7 +1475,7 @@ export default function App() {
                   const resuming = auctionState.status === 'paused';
                   commitState({
                     status: resuming ? 'live' : 'paused',
-                    ...(resuming ? { endsAt: Date.now() + Math.max(displayTimeLeft, 5) * 1000 } : {}),
+                    ...(resuming ? { endsAt: syncedNow() + Math.max(displayTimeLeft, 5) * 1000 } : {}),
                   });
                 }}
                 className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
