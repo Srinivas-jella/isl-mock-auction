@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Trophy, Users, Bot, Copy, Check, Play, Pause, SkipForward,
   Volume2, VolumeX, LogOut, Flame, Timer, Share2, Sparkles,
-  AlertCircle, Layers, X, ArrowRight, Radio
+  AlertCircle, Layers, X, ArrowRight, Radio, RotateCcw, Eye
 } from 'lucide-react';
 import { initializeApp } from 'firebase/app';
 import {
@@ -85,6 +85,35 @@ export const MODE_CONFIG = {
   },
 };
 
+const FORMATION_SLOTS = {
+  '4-3-3': [
+    { id: 'LW',  pos: 'FWD', label: 'LW' },
+    { id: 'ST',  pos: 'FWD', label: 'ST' },
+    { id: 'RW',  pos: 'FWD', label: 'RW' },
+    { id: 'LCM', pos: 'MID', label: 'CM' },
+    { id: 'CM',  pos: 'MID', label: 'CDM' },
+    { id: 'RCM', pos: 'MID', label: 'CM' },
+    { id: 'LB',  pos: 'DEF', label: 'LB' },
+    { id: 'LCB', pos: 'DEF', label: 'CB' },
+    { id: 'RCB', pos: 'DEF', label: 'CB' },
+    { id: 'RB',  pos: 'DEF', label: 'RB' },
+    { id: 'GK',  pos: 'GK',  label: 'GK' },
+  ],
+  '4-2-3-1': [
+    { id: 'ST',  pos: 'FWD', label: 'ST' },
+    { id: 'LAM', pos: 'FWD', label: 'LAM' },
+    { id: 'CAM', pos: 'MID', label: 'CAM' },
+    { id: 'RAM', pos: 'FWD', label: 'RAM' },
+    { id: 'LDM', pos: 'MID', label: 'CDM' },
+    { id: 'RDM', pos: 'MID', label: 'CDM' },
+    { id: 'LB',  pos: 'DEF', label: 'LB' },
+    { id: 'LCB', pos: 'DEF', label: 'CB' },
+    { id: 'RCB', pos: 'DEF', label: 'CB' },
+    { id: 'RB',  pos: 'DEF', label: 'RB' },
+    { id: 'GK',  pos: 'GK',  label: 'GK' },
+  ],
+};
+
 export const getRealisticBasePrice = (p) => {
   if (typeof p.baseLakh === 'number' && p.baseLakh > 0) return p.baseLakh;
   if (typeof p.valueLakh === 'number' && p.valueLakh > 0) {
@@ -156,6 +185,12 @@ export const canClubBid = (team, player, nextBidLakhs, highestBidder, cfg = MODE
   return { ok: true };
 };
 
+export const areAllClubsQuotaComplete = (teamsObj, cfg = MODE_CONFIG.full) => {
+  const list = Object.values(teamsObj || {});
+  if (list.length === 0) return false;
+  return list.every((team) => (team.players?.length || 0) >= cfg.maxSize);
+};
+
 export const computeClubScores = (teamsObj) => {
   const list = Object.values(teamsObj || {});
   if (list.length === 0) return {};
@@ -180,7 +215,7 @@ export const computeClubScores = (teamsObj) => {
     const benchVal = bench.reduce((s, p) => s + p.val, 0);
     const totalVal = xiVal + benchVal;
     const spent = Math.max(team.spent || 0, 1);
-    return { id: team.id, xiVal, benchVal, efficiency: totalVal / spent, purse: team.purse || 0 };
+    return { id: team.id, xiVal, benchVal, efficiency: totalVal / spent, purse: team.purse || 0, totalVal };
   });
 
   const bestXI = Math.max(...raw.map((r) => r.xiVal), 1);
@@ -192,9 +227,41 @@ export const computeClubScores = (teamsObj) => {
     const xiPts = Math.round((r.xiVal / bestXI) * 70);
     const benchPts = Math.round((r.benchVal / bestBench) * 20);
     const smartPts = Math.round((r.efficiency / bestEff) * 10);
-    map[r.id] = { total: xiPts + benchPts + smartPts, xiPts, benchPts, smartPts, purse: r.purse };
+    map[r.id] = { total: xiPts + benchPts + smartPts, xiPts, benchPts, smartPts, purse: r.purse, totalVal: r.totalVal };
   });
   return map;
+};
+
+const buildAutoLineup = (players = [], formation = '4-3-3') => {
+  const slots = FORMATION_SLOTS[formation] || FORMATION_SLOTS['4-3-3'];
+  const sorted = [...players].sort((a, b) => getPlayerValueLakh(b) - getPlayerValueLakh(a));
+  const used = new Set();
+  const lineup = {};
+  let foreignCount = 0;
+
+  for (const slot of slots) {
+    const match = sorted.find(
+      (p) => !used.has(p.id) && p.pos === slot.pos && !(p.nat === 'FOR' && foreignCount >= MAX_PITCH_FOREIGNERS)
+    );
+    if (match) {
+      lineup[slot.id] = match.id;
+      used.add(match.id);
+      if (match.nat === 'FOR') foreignCount += 1;
+    }
+  }
+
+  for (const slot of slots) {
+    if (lineup[slot.id]) continue;
+    const fallback = sorted.find(
+      (p) => !used.has(p.id) && !(p.nat === 'FOR' && foreignCount >= MAX_PITCH_FOREIGNERS)
+    );
+    if (fallback) {
+      lineup[slot.id] = fallback.id;
+      used.add(fallback.id);
+      if (fallback.nat === 'FOR') foreignCount += 1;
+    }
+  }
+  return lineup;
 };
 
 const generateRoomCode = () => {
@@ -339,6 +406,10 @@ export default function App() {
   const [showShareModal, setShowShareModal] = useState(false);
 
   const [selectedClubId, setSelectedClubId] = useState('MBSG');
+  const [inspectedClubId, setInspectedClubId] = useState('MBSG');
+  const [customLineups, setCustomLineups] = useState({});
+  const [draggedPlayerId, setDraggedPlayerId] = useState(null);
+
   const [lobbySize, setLobbySize] = useState(6);
   const [budget, setBudget] = useState(DEFAULT_PURSE);
   const [gameFormat, setGameFormat] = useState('quick');
@@ -596,6 +667,7 @@ export default function App() {
     setIsHost(false);
     setAuctionState(null);
     setPresenceMap({});
+    setCustomLineups({});
     setScreen('home');
   };
 
@@ -604,7 +676,7 @@ export default function App() {
     clubIds.forEach((cid) => {
       const clubObj = ISL_CLUBS.find((c) => c.id === cid);
       if (!clubObj) return;
-      teams[cid] = { ...clubObj, purse, spent: 0, players: [], ownerUid: ownerMap[cid] || null };
+      teams[cid] = { ...clubObj, purse, spent: 0, players: [], lineup: {}, ownerUid: ownerMap[cid] || null };
     });
     return teams;
   };
@@ -615,7 +687,17 @@ export default function App() {
     const found = Object.values(auctionState.teams).find((t) => t.ownerUid === user.uid);
     return found ? found.id : selectedClubId;
   }, [auctionState, user, selectedClubId]);
+
+  useEffect(() => {
+    if (!auctionState?.teams) return;
+    if (!auctionState.teams[inspectedClubId]) {
+      setInspectedClubId(auctionState.teams[myClubId] ? myClubId : Object.keys(auctionState.teams)[0]);
+    }
+  }, [auctionState?.teams, myClubId, inspectedClubId]);
+
   const myTeam = auctionState?.teams?.[myClubId] || null;
+  const inspectedTeam = auctionState?.teams?.[inspectedClubId] || myTeam || null;
+  const canEditInspectedLineup = Boolean(inspectedTeam && inspectedTeam.id === myClubId);
 
   const copyRoomCode = () => {
     if (!roomCode) return;
@@ -637,6 +719,63 @@ export default function App() {
     }
   };
 
+  const saveClubLineup = async (clubId, nextLineup) => {
+    setCustomLineups((prev) => ({ ...prev, [clubId]: nextLineup }));
+    setAuctionState((prev) => {
+      if (!prev?.teams?.[clubId]) return prev;
+      return {
+        ...prev,
+        teams: {
+          ...prev.teams,
+          [clubId]: { ...prev.teams[clubId], lineup: nextLineup },
+        },
+      };
+    });
+    if (mode === 'multiplayer' && roomCode && db) {
+      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'isl_rooms', roomCode);
+      await updateDoc(roomRef, { [`teams.${clubId}.lineup`]: nextLineup }).catch((err) => {
+        console.error('Lineup sync error:', err);
+      });
+    }
+  };
+
+  const handleDropOnSlot = (slotId) => {
+    if (!canEditInspectedLineup || !inspectedTeam || !draggedPlayerId) return;
+    const players = inspectedTeam.players || [];
+    const baseLineup = customLineups[inspectedTeam.id] || inspectedTeam.lineup || buildAutoLineup(players, formation);
+    const next = { ...baseLineup };
+
+    const prevSlot = Object.keys(next).find((k) => next[k] === draggedPlayerId);
+    const targetPlayerId = next[slotId];
+
+    if (prevSlot) {
+      if (targetPlayerId && targetPlayerId !== draggedPlayerId) {
+        next[prevSlot] = targetPlayerId;
+      } else {
+        delete next[prevSlot];
+      }
+    }
+    next[slotId] = draggedPlayerId;
+
+    setDraggedPlayerId(null);
+    saveClubLineup(inspectedTeam.id, next);
+    notify('Updated pitch position!', 'success');
+  };
+
+  const handleDropOnBench = () => {
+    if (!canEditInspectedLineup || !inspectedTeam || !draggedPlayerId) return;
+    const players = inspectedTeam.players || [];
+    const baseLineup = customLineups[inspectedTeam.id] || inspectedTeam.lineup || buildAutoLineup(players, formation);
+    const prevSlot = Object.keys(baseLineup).find((k) => baseLineup[k] === draggedPlayerId);
+    if (!prevSlot) return;
+
+    const next = { ...baseLineup };
+    delete next[prevSlot];
+    setDraggedPlayerId(null);
+    saveClubLineup(inspectedTeam.id, next);
+    notify('Moved player to bench.', 'info');
+  };
+
   const startSoloAuction = () => {
     if (poolStatus !== 'ready' || playerPool.length === 0) {
       notify('Cannot start until isl_players.json loads.', 'error');
@@ -653,6 +792,8 @@ export default function App() {
 
     setMode('solo');
     setIsHost(true);
+    setInspectedClubId(selectedClubId);
+    setCustomLineups({});
     clockOffsetRef.current = 0;
     setAuctionState({
       status: 'live', gameFormat, lobbySize, round: 1, unsoldQueue: [],
@@ -691,6 +832,8 @@ export default function App() {
       setMode('multiplayer');
       setRoomCode(code);
       setIsHost(true);
+      setInspectedClubId(selectedClubId);
+      setCustomLineups({});
       clockOffsetRef.current = 0;
       setAuctionState(roomData);
       setPresenceMap(roomData.presence);
@@ -746,10 +889,11 @@ export default function App() {
       return notify('This club is already taken!', 'error');
     }
     const clubObj = ISL_CLUBS.find((c) => c.id === clubId);
-    teamsCopy[clubId] = { ...clubObj, purse: auctionState.budget, spent: 0, players: [], ownerUid: user.uid };
+    teamsCopy[clubId] = { ...clubObj, purse: auctionState.budget, spent: 0, players: [], lineup: {}, ownerUid: user.uid };
     try {
       await updateDoc(roomRef, { teams: teamsCopy, [`presence.${user.uid}`]: Date.now() });
       setSelectedClubId(clubId);
+      setInspectedClubId(clubId);
       notify(`You selected ${clubObj.name}!`, 'success');
     } catch (err) {
       console.error(err);
@@ -767,7 +911,7 @@ export default function App() {
         .sort(() => 0.5 - Math.random())
         .slice(0, needed);
       available.forEach((clubObj) => {
-        teamsCopy[clubObj.id] = { ...clubObj, purse: auctionState.budget, spent: 0, players: [], ownerUid: null };
+        teamsCopy[clubObj.id] = { ...clubObj, purse: auctionState.budget, spent: 0, players: [], lineup: {}, ownerUid: null };
       });
     }
     try {
@@ -901,6 +1045,17 @@ export default function App() {
         eventPayload = { type: 'UNSOLD', player: livePlayer, club: null, price: 0, ts: nowTs };
       }
 
+      if (areAllClubsQuotaComplete(teamsCopy, liveCfg)) {
+        return {
+          patch: {
+            teams: autoFillShortClubs(teamsCopy, playerPool, liveCfg),
+            soldLog: logCopy, lastEvent: eventPayload, bidHistory: [],
+            status: 'finished', lotClosed: true, endsAt: 0,
+          },
+          eventPayload,
+        };
+      }
+
       const nextIndex = data.currentIndex + 1;
       if (nextIndex >= data.queue.length) {
         if (currentRound === 1 && unsoldCopy.length > 0) {
@@ -985,6 +1140,15 @@ export default function App() {
   }, [screen, auctionState?.status, auctionState?.currentIndex, mode, roomCode]);
 
   useEffect(() => {
+    if (screen !== 'auction' || !auctionState || auctionState.status === 'finished') return;
+    const cfg = MODE_CONFIG[auctionState.gameFormat || 'full'];
+    if (areAllClubsQuotaComplete(auctionState.teams, cfg)) {
+      const filled = autoFillShortClubs(auctionState.teams, playerPool, cfg);
+      commitState({ teams: filled, status: 'finished', lotClosed: true, endsAt: 0 });
+    }
+  }, [screen, auctionState?.status, auctionState?.teams, auctionState?.gameFormat]);
+
+  useEffect(() => {
     setPassedLot(false);
     lotClosedRef.current = false;
   }, [auctionState?.currentIndex, auctionState?.round]);
@@ -1017,22 +1181,59 @@ export default function App() {
     return () => clearTimeout(botTimeoutRef.current);
   }, [screen, auctionState?.status, auctionState?.currentIndex, auctionState?.highestBidder, auctionState?.currentBid, isHost, mode]);
 
-  const pitchSquad = useMemo(() => {
-    const players = [...(myTeam?.players || [])].sort((a, b) => getPlayerValueLakh(b) - getPlayerValueLakh(a));
-    const limits = { GK: 1, DEF: 4, MID: formation === '4-3-3' ? 3 : 2, FWD: formation === '4-3-3' ? 3 : 4 };
-    const picked = { GK: [], DEF: [], MID: [], FWD: [] };
-    let foreignOnPitch = 0;
-    for (const p of players) {
-      if (picked[p.pos].length >= limits[p.pos]) continue;
-      if (p.nat === 'FOR' && foreignOnPitch >= MAX_PITCH_FOREIGNERS) continue;
-      picked[p.pos].push(p);
-      if (p.nat === 'FOR') foreignOnPitch += 1;
-    }
-    return { gks: picked.GK, defs: picked.DEF, mids: picked.MID, fwds: picked.FWD, foreignOnPitch };
-  }, [myTeam, formation]);
+  const activeSlots = FORMATION_SLOTS[formation] || FORMATION_SLOTS['4-3-3'];
 
-  const totalSquadValue = useMemo(() => (myTeam?.players || []).reduce((s, p) => s + getPlayerValueLakh(p), 0), [myTeam]);
+  const inspectedLineupMap = useMemo(() => {
+    if (!inspectedTeam) return {};
+    const players = inspectedTeam.players || [];
+    const saved = customLineups[inspectedTeam.id] || inspectedTeam.lineup;
+    const base = saved && Object.keys(saved).length > 0 ? saved : buildAutoLineup(players, formation);
+    const validIds = new Set(players.map((p) => p.id));
+    const filtered = {};
+    Object.entries(base).forEach(([slotId, pid]) => {
+      if (validIds.has(pid)) filtered[slotId] = pid;
+    });
+    return filtered;
+  }, [inspectedTeam, customLineups, formation]);
+
+  const pitchData = useMemo(() => {
+    const players = inspectedTeam?.players || [];
+    const byId = new Map(players.map((p) => [p.id, p]));
+    const slotPlayers = activeSlots.map((slot) => ({
+      ...slot,
+      player: inspectedLineupMap[slot.id] ? byId.get(inspectedLineupMap[slot.id]) || null : null,
+    }));
+    const onPitchIds = new Set(slotPlayers.map((s) => s.player?.id).filter(Boolean));
+    const bench = players.filter((p) => !onPitchIds.has(p.id));
+    const foreignOnPitch = slotPlayers.filter((s) => s.player?.nat === 'FOR').length;
+    return { slotPlayers, bench, foreignOnPitch };
+  }, [inspectedTeam, activeSlots, inspectedLineupMap]);
+
+  const inspectedSquadValue = useMemo(
+    () => (inspectedTeam?.players || []).reduce((s, p) => s + getPlayerValueLakh(p), 0),
+    [inspectedTeam]
+  );
   const clubScores = useMemo(() => computeClubScores(auctionState?.teams), [auctionState?.teams]);
+
+  const rankedClubs = useMemo(() => {
+    const list = Object.values(auctionState?.teams || {});
+    return list
+      .map((club) => {
+        const players = club.players || [];
+        const indCount = players.filter((p) => p.nat !== 'FOR').length;
+        const forCount = players.length - indCount;
+        const scoreObj = clubScores[club.id] || { total: 0, xiPts: 0, benchPts: 0, smartPts: 0, totalVal: 0 };
+        return {
+          ...club,
+          squadCount: players.length,
+          indCount,
+          forCount,
+          score: scoreObj.total,
+          totalVal: scoreObj.totalVal || players.reduce((s, p) => s + getPlayerValueLakh(p), 0),
+        };
+      })
+      .sort((a, b) => b.score - a.score || b.totalVal - a.totalVal || (b.purse || 0) - (a.purse || 0));
+  }, [auctionState?.teams, clubScores]);
 
   if (screen === 'home') {
     return (
@@ -1310,7 +1511,7 @@ export default function App() {
   }
 
   // ==========================================================================
-  // RENDER: LIVE AUCTION ROOM & PITCH VIEW
+  // RENDER: LIVE AUCTION ROOM, RANKINGS & PITCH VIEW
   // ==========================================================================
   const nowPresenceTs = Date.now() + presenceTick * 0;
   const isUidLive = (uid) => {
@@ -1354,17 +1555,25 @@ export default function App() {
                 </span>
               </div>
               <div className="text-[11px] text-slate-400">
-                Lot {Math.min((auctionState?.currentIndex || 0) + 1, auctionState?.queue?.length || 1)} / {auctionState?.queue?.length || 0} • Round {auctionState?.round || 1}
+                {isFinished
+                  ? `All Clubs Completed (${activeCfg.maxSize} Quota)`
+                  : `Lot ${Math.min((auctionState?.currentIndex || 0) + 1, auctionState?.queue?.length || 1)} / ${auctionState?.queue?.length || 0} • Round ${auctionState?.round || 1}`}
               </div>
             </div>
           </div>
 
           <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
             <button onClick={() => setActiveTab('auction')} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${activeTab === 'auction' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>
-              Auction Block
+              {isFinished ? 'Rankings' : 'Auction Block'}
             </button>
-            <button onClick={() => setActiveTab('pitch')} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${activeTab === 'pitch' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>
-              <Layers className="w-3.5 h-3.5" /> My Squad ({myTeam?.players?.length || 0})
+            <button
+              onClick={() => {
+                setInspectedClubId(myClubId);
+                setActiveTab('pitch');
+              }}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${activeTab === 'pitch' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}
+            >
+              <Layers className="w-3.5 h-3.5" /> Squads & Pitch
             </button>
           </div>
 
@@ -1413,20 +1622,73 @@ export default function App() {
                   </div>
                   <div className="flex items-center gap-5">
                     <div><div className="text-[10px] uppercase tracking-wider text-slate-400">Purse Left</div><div className="font-black text-emerald-400 text-base">{formatCr(myTeam.purse)}</div></div>
-                    <div><div className="text-[10px] uppercase tracking-wider text-slate-400">Squad</div><div className="font-black text-white text-base">{(myTeam.players || []).length} Players</div></div>
+                    <div><div className="text-[10px] uppercase tracking-wider text-slate-400">Squad</div><div className="font-black text-white text-base">{(myTeam.players || []).length}/{activeCfg.maxSize}</div></div>
                     <div><div className="text-[10px] uppercase tracking-wider text-slate-400">Foreigners</div><div className={`font-black text-base ${myForeignCount >= activeCfg.maxForeigners ? 'text-rose-400' : 'text-amber-300'}`}>{myForeignCount} / {activeCfg.maxForeigners}</div></div>
                   </div>
                 </div>
               )}
 
               {isFinished ? (
-                <div className="bg-slate-900 border border-emerald-500/40 rounded-3xl p-8 text-center">
-                  <Trophy className="w-16 h-16 text-amber-400 mx-auto mb-4" />
-                  <h2 className="text-3xl font-black text-white mb-2">Auction Complete!</h2>
-                  <p className="text-slate-400 mb-6">Check out your final ISL Starting XI on the pitch and share your squad summary card.</p>
+                <div className="bg-slate-900 border border-emerald-500/40 rounded-3xl p-6 sm:p-8 space-y-6">
+                  <div className="text-center">
+                    <Trophy className="w-14 h-14 text-amber-400 mx-auto mb-3" />
+                    <h2 className="text-3xl font-black text-white mb-1">Auction Complete!</h2>
+                    <p className="text-slate-400 text-sm">Every club finished its quota. Final standings and full squads are ready.</p>
+                  </div>
+
+                  <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/70">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider">
+                          <th className="py-3 px-3">#</th>
+                          <th className="py-3 px-3">Club</th>
+                          <th className="py-3 px-3">Score</th>
+                          <th className="py-3 px-3">Squad</th>
+                          <th className="py-3 px-3">IND/FOR</th>
+                          <th className="py-3 px-3">Spent</th>
+                          <th className="py-3 px-3">Purse</th>
+                          <th className="py-3 px-3 text-right">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rankedClubs.map((club, idx) => (
+                          <tr key={club.id} className={`border-b border-slate-800/70 ${club.id === myClubId ? 'bg-emerald-500/10' : ''}`}>
+                            <td className="py-3 px-3 font-black text-amber-300">{idx + 1}</td>
+                            <td className="py-3 px-3">
+                              <div className="flex items-center gap-2">
+                                <ClubBadge club={club} size="sm" />
+                                <span className="font-bold text-white">{club.name}</span>
+                              </div>
+                            </td>
+                            <td className="py-3 px-3 font-black text-emerald-400">{club.score}</td>
+                            <td className="py-3 px-3 font-bold text-slate-200">{club.squadCount}</td>
+                            <td className="py-3 px-3 text-slate-300">{club.indCount}/{club.forCount}</td>
+                            <td className="py-3 px-3 text-amber-300 font-semibold">{formatCr(club.spent || 0)}</td>
+                            <td className="py-3 px-3 text-slate-300">{formatCr(club.purse || 0)}</td>
+                            <td className="py-3 px-3 text-right">
+                              <button
+                                onClick={() => {
+                                  setInspectedClubId(club.id);
+                                  setActiveTab('pitch');
+                                }}
+                                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Eye className="w-3.5 h-3.5" /> Squad
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
                   <div className="flex flex-wrap justify-center gap-3">
-                    <button onClick={() => setActiveTab('pitch')} className="px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer">View Pitch & Starting XI</button>
-                    <button onClick={() => setShowShareModal(true)} className="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm cursor-pointer flex items-center gap-2"><Share2 className="w-4 h-4" /> Share Summary Card</button>
+                    <button onClick={() => { setInspectedClubId(myClubId); setActiveTab('pitch'); }} className="px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer">
+                      Edit My Pitch & XI
+                    </button>
+                    <button onClick={() => { setInspectedClubId(myClubId); setShowShareModal(true); }} className="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm cursor-pointer flex items-center gap-2">
+                      <Share2 className="w-4 h-4" /> Share Summary Card
+                    </button>
                   </div>
                 </div>
               ) : currentPlayer ? (
@@ -1540,7 +1802,14 @@ export default function App() {
                   const isMe = team.id === myClubId;
                   const liveNow = isUidLive(team.ownerUid);
                   return (
-                    <div key={team.id} className={`border rounded-2xl p-3 flex items-center justify-between ${isMe ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-slate-950/80 border-slate-800'}`}>
+                    <button
+                      key={team.id}
+                      onClick={() => {
+                        setInspectedClubId(team.id);
+                        setActiveTab('pitch');
+                      }}
+                      className={`w-full text-left border rounded-2xl p-3 flex items-center justify-between transition cursor-pointer ${isMe ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-slate-950/80 border-slate-800 hover:border-slate-600'}`}
+                    >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <ClubBadge club={team} size="sm" />
                         <div className="min-w-0">
@@ -1557,14 +1826,14 @@ export default function App() {
                               </span>
                             ) : <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">AI</span>}
                           </div>
-                          <div className="text-[10px] text-slate-400">{players.length} Players • {forCount} FOR</div>
+                          <div className="text-[10px] text-slate-400">{players.length}/{activeCfg.maxSize} • {forCount} FOR</div>
                         </div>
                       </div>
                       <div className="text-right shrink-0">
                         <div className="text-xs font-black text-emerald-400">{formatCr(team.purse)}</div>
                         <div className="text-[10px] text-amber-300 font-bold">Score: {clubScores[team.id]?.total || 0}</div>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
                 {sideTab === 'queue' && (auctionState?.queue || []).slice((auctionState?.currentIndex || 0) + 1, (auctionState?.currentIndex || 0) + 16).map((p) => (
@@ -1578,47 +1847,178 @@ export default function App() {
           </div>
         ) : (
           <div className="space-y-6">
+            {/* Club Selector Tabs (View Any Club's Squad & Pitch) */}
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {allTeamsList.map((team) => {
+                const active = inspectedTeam?.id === team.id;
+                return (
+                  <button
+                    key={team.id}
+                    onClick={() => setInspectedClubId(team.id)}
+                    className={`px-3.5 py-2 rounded-2xl border text-xs font-black flex items-center gap-2 whitespace-nowrap cursor-pointer transition ${
+                      active
+                        ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                        : 'bg-slate-900 text-slate-200 border-slate-800 hover:border-slate-600'
+                    }`}
+                  >
+                    <ClubBadge club={team} size="sm" />
+                    <span>{team.short}</span>
+                    <span className={`text-[10px] ${active ? 'text-slate-900' : 'text-slate-400'}`}>
+                      ({(team.players || []).length}/{activeCfg.maxSize})
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-2xl p-4">
               <div className="flex items-center gap-3">
-                <ClubBadge club={myTeam} size="md" />
+                <ClubBadge club={inspectedTeam} size="md" />
                 <div>
-                  <h2 className="text-lg font-black text-white">{myTeam?.name} — Squad Pitch View</h2>
+                  <h2 className="text-lg font-black text-white flex items-center gap-2">
+                    {inspectedTeam?.name}
+                    {canEditInspectedLineup ? (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Drag & Drop Enabled</span>
+                    ) : (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Read-Only Scout View</span>
+                    )}
+                  </h2>
                   <p className="text-xs text-slate-400">
-                    Spent: {formatCr(myTeam?.spent || 0)} • Remaining: {formatCr(myTeam?.purse || 0)} • Squad Value: <span className="text-emerald-400 font-bold">{formatCr(totalSquadValue)}</span> • XI Foreigners: <span className="text-amber-300 font-bold">{pitchSquad.foreignOnPitch}/{MAX_PITCH_FOREIGNERS}</span>
+                    Spent: {formatCr(inspectedTeam?.spent || 0)} • Remaining: {formatCr(inspectedTeam?.purse || 0)} • Squad Value: <span className="text-emerald-400 font-bold">{formatCr(inspectedSquadValue)}</span> • XI Foreigners: <span className="text-amber-300 font-bold">{pitchData.foreignOnPitch}/{MAX_PITCH_FOREIGNERS}</span>
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {['4-3-3', '4-2-3-1'].map((f) => (
                   <button key={f} onClick={() => setFormation(f)} className={`px-3 py-1.5 rounded-xl text-xs font-black cursor-pointer ${formation === f ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'}`}>{f}</button>
                 ))}
+                {canEditInspectedLineup && (
+                  <button
+                    onClick={() => {
+                      const auto = buildAutoLineup(inspectedTeam?.players || [], formation);
+                      saveClubLineup(inspectedTeam.id, auto);
+                      notify('Reset XI to best auto lineup.', 'info');
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" /> Auto XI
+                  </button>
+                )}
                 <button onClick={() => setShowShareModal(true)} className="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-1.5 cursor-pointer">
                   <Share2 className="w-3.5 h-3.5" /> Share Card
                 </button>
               </div>
             </div>
+
+            {/* Interactive Drag-and-Drop Pitch */}
             <div className="relative w-full max-w-4xl mx-auto rounded-3xl border-4 border-emerald-200/30 overflow-hidden shadow-2xl p-6 sm:p-10 bg-gradient-to-b from-emerald-800 via-emerald-700 to-emerald-800">
               <div className="absolute inset-x-0 top-1/2 h-0.5 bg-white/25" />
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 rounded-full border-2 border-white/25" />
-              <div className="relative z-10 flex flex-col justify-between gap-10 min-h-[460px]">
-                <PitchRow label="FWD" players={pitchSquad.fwds} />
-                <PitchRow label="MID" players={pitchSquad.mids} />
-                <PitchRow label="DEF" players={pitchSquad.defs} />
-                <PitchRow label="GK" players={pitchSquad.gks} />
+              <div className="relative z-10 flex flex-col justify-between gap-7 min-h-[470px]">
+                {['FWD', 'MID', 'DEF', 'GK'].map((posRow) => {
+                  const rowSlots = pitchData.slotPlayers.filter((s) => s.pos === posRow);
+                  return (
+                    <div key={posRow} className="flex flex-wrap items-center justify-center gap-3 sm:gap-6">
+                      {rowSlots.map((slot) => {
+                        const p = slot.player;
+                        return (
+                          <div
+                            key={slot.id}
+                            onDragOver={(e) => { if (canEditInspectedLineup) e.preventDefault(); }}
+                            onDrop={() => handleDropOnSlot(slot.id)}
+                            className={`flex flex-col items-center p-2 rounded-2xl transition ${canEditInspectedLineup ? 'hover:bg-black/20' : ''}`}
+                          >
+                            <div
+                              draggable={Boolean(p && canEditInspectedLineup)}
+                              onDragStart={() => p && setDraggedPlayerId(p.id)}
+                              className={`w-13 h-13 sm:w-14 sm:h-14 rounded-full flex flex-col items-center justify-center shadow-lg border-2 ${
+                                p
+                                  ? `bg-slate-950/95 border-amber-400 ${canEditInspectedLineup ? 'cursor-grab active:cursor-grabbing' : ''}`
+                                  : 'bg-black/25 border-dashed border-white/40'
+                              }`}
+                            >
+                              {p ? (
+                                <>
+                                  <span className="text-[9px] font-black text-amber-300">{slot.label}</span>
+                                  <span className="text-[9px] font-bold text-emerald-400">{formatCr(getPlayerValueLakh(p)).replace('₹', '')}</span>
+                                </>
+                              ) : (
+                                <span className="text-[10px] font-black text-white/75">{slot.label}</span>
+                              )}
+                            </div>
+                            <div className="mt-1.5 px-2.5 py-0.5 rounded-lg bg-slate-950/90 text-white text-[11px] font-bold shadow max-w-[120px] truncate">
+                              {p ? p.name.split(' ').slice(-1)[0] : `Empty ${slot.label}`}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
               </div>
             </div>
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5">
-              <h3 className="text-sm font-black text-white uppercase tracking-wider mb-4">All Drafted Players ({(myTeam?.players || []).length})</h3>
-              {(myTeam?.players || []).length > 0 ? (
+
+            {/* Bench (Drop Here to Unslot) */}
+            <div
+              onDragOver={(e) => { if (canEditInspectedLineup) e.preventDefault(); }}
+              onDrop={handleDropOnBench}
+              className="bg-slate-900 border border-slate-800 rounded-3xl p-5"
+            >
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-black text-white uppercase tracking-wider">
+                  Bench / Substitutes ({pitchData.bench.length})
+                </h3>
+                {canEditInspectedLineup && (
+                  <span className="text-[11px] text-slate-400">Drag any player onto a pitch slot to swap or start</span>
+                )}
+              </div>
+              {pitchData.bench.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                  {myTeam.players.map((p) => (
-                    <div key={p.id} className="bg-slate-950 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
-                      <div><div className="text-xs font-bold text-white">{p.name}</div><div className="text-[10px] text-slate-400">{p.pos} • {p.nat} • Val {formatCr(getPlayerValueLakh(p))}</div></div>
+                  {pitchData.bench.map((p) => (
+                    <div
+                      key={p.id}
+                      draggable={canEditInspectedLineup}
+                      onDragStart={() => setDraggedPlayerId(p.id)}
+                      className={`bg-slate-950 border border-slate-800 rounded-2xl p-3 flex items-center justify-between ${canEditInspectedLineup ? 'cursor-grab active:cursor-grabbing hover:border-emerald-500/50' : ''}`}
+                    >
+                      <div>
+                        <div className="text-xs font-bold text-white">{p.name}</div>
+                        <div className="text-[10px] text-slate-400">{p.pos} • {p.nat} • Val {formatCr(getPlayerValueLakh(p))}</div>
+                      </div>
                       <div className="text-xs font-black text-amber-300">{formatCr(p.price)}</div>
                     </div>
                   ))}
                 </div>
-              ) : <p className="text-xs text-slate-500">You haven't won any players yet. Go back to the Auction Block to start bidding!</p>}
+              ) : (
+                <p className="text-xs text-slate-500">No substitute players on the bench.</p>
+              )}
+            </div>
+
+            {/* Full Drafted Roster */}
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5">
+              <h3 className="text-sm font-black text-white uppercase tracking-wider mb-4">
+                All Drafted Players ({(inspectedTeam?.players || []).length})
+              </h3>
+              {(inspectedTeam?.players || []).length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                  {inspectedTeam.players.map((p) => (
+                    <div
+                      key={p.id}
+                      draggable={canEditInspectedLineup}
+                      onDragStart={() => setDraggedPlayerId(p.id)}
+                      className={`bg-slate-950 border border-slate-800 rounded-2xl p-3 flex items-center justify-between ${canEditInspectedLineup ? 'cursor-grab active:cursor-grabbing hover:border-amber-400/50' : ''}`}
+                    >
+                      <div>
+                        <div className="text-xs font-bold text-white">{p.name}</div>
+                        <div className="text-[10px] text-slate-400">{p.pos} • {p.nat} • Val {formatCr(getPlayerValueLakh(p))}</div>
+                      </div>
+                      <div className="text-xs font-black text-amber-300">{formatCr(p.price)}</div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500">No players drafted for this club yet.</p>
+              )}
             </div>
           </div>
         )}
@@ -1629,16 +2029,16 @@ export default function App() {
           <div className="max-w-md w-full bg-slate-900 border border-slate-700 rounded-3xl p-6 shadow-2xl relative">
             <button onClick={() => setShowShareModal(false)} className="absolute top-4 right-4 p-1.5 rounded-full bg-slate-800 text-slate-300 hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
             <div className="flex items-center gap-3 mb-5">
-              <ClubBadge club={myTeam} size="lg" />
-              <div><div className="text-xs font-bold text-amber-400 uppercase tracking-wider">ISL Draft Card</div><h3 className="text-xl font-black text-white">{myTeam?.name}</h3></div>
+              <ClubBadge club={inspectedTeam} size="lg" />
+              <div><div className="text-xs font-bold text-amber-400 uppercase tracking-wider">ISL Draft Card</div><h3 className="text-xl font-black text-white">{inspectedTeam?.name}</h3></div>
             </div>
             <div className="grid grid-cols-3 gap-3 mb-5">
-              <div className="bg-slate-950 rounded-2xl p-3 text-center border border-slate-800"><div className="text-[10px] text-slate-400">Score</div><div className="text-2xl font-black text-emerald-400">{clubScores[myClubId]?.total || 0}</div></div>
-              <div className="bg-slate-950 rounded-2xl p-3 text-center border border-slate-800"><div className="text-[10px] text-slate-400">Players</div><div className="text-2xl font-black text-white">{(myTeam?.players || []).length}</div></div>
-              <div className="bg-slate-950 rounded-2xl p-3 text-center border border-slate-800"><div className="text-[10px] text-slate-400">Spent</div><div className="text-lg font-black text-amber-300">{formatCr(myTeam?.spent || 0)}</div></div>
+              <div className="bg-slate-950 rounded-2xl p-3 text-center border border-slate-800"><div className="text-[10px] text-slate-400">Score</div><div className="text-2xl font-black text-emerald-400">{clubScores[inspectedTeam?.id]?.total || 0}</div></div>
+              <div className="bg-slate-950 rounded-2xl p-3 text-center border border-slate-800"><div className="text-[10px] text-slate-400">Players</div><div className="text-2xl font-black text-white">{(inspectedTeam?.players || []).length}</div></div>
+              <div className="bg-slate-950 rounded-2xl p-3 text-center border border-slate-800"><div className="text-[10px] text-slate-400">Spent</div><div className="text-lg font-black text-amber-300">{formatCr(inspectedTeam?.spent || 0)}</div></div>
             </div>
             <div className="max-h-48 overflow-y-auto space-y-1.5 mb-5 pr-1">
-              {(myTeam?.players || []).map((p) => (
+              {(inspectedTeam?.players || []).map((p) => (
                 <div key={p.id} className="flex justify-between text-xs bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
                   <span className="text-white font-semibold">{p.name} ({p.pos})</span>
                   <span className="text-emerald-400 font-bold">{formatCr(p.price)}</span>
@@ -1647,8 +2047,8 @@ export default function App() {
             </div>
             <button
               onClick={() => {
-                const summary = `My ${myTeam?.name} ISL Draft Squad (Score: ${clubScores[myClubId]?.total || 0}/100, Spent: ${formatCr(myTeam?.spent || 0)}, Value: ${formatCr(totalSquadValue)})\n` +
-                  (myTeam?.players || []).map((p) => `- ${p.name} (${p.pos}) - ${formatCr(p.price)}`).join('\n');
+                const summary = `${inspectedTeam?.name} ISL Draft Squad (Score: ${clubScores[inspectedTeam?.id]?.total || 0}/100, Spent: ${formatCr(inspectedTeam?.spent || 0)}, Value: ${formatCr(inspectedSquadValue)})\n` +
+                  (inspectedTeam?.players || []).map((p) => `- ${p.name} (${p.pos}) - ${formatCr(p.price)}`).join('\n');
                 navigator.clipboard?.writeText(summary);
                 notify('Squad summary copied to clipboard!', 'success');
               }}
@@ -1661,23 +2061,6 @@ export default function App() {
       )}
 
       {toast && <ToastBanner toast={toast} />}
-    </div>
-  );
-}
-
-function PitchRow({ label, players }) {
-  return (
-    <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6">
-      {players.length > 0 ? players.map((p) => (
-        <div key={p.id} className="flex flex-col items-center">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-950/90 border-2 border-amber-400 flex items-center justify-center shadow-lg">
-            <span className="text-[10px] font-black text-emerald-400 text-center leading-tight px-1">{formatCr(getPlayerValueLakh(p)).replace('₹', '')}</span>
-          </div>
-          <div className="mt-1.5 px-2.5 py-0.5 rounded-lg bg-slate-950/90 text-white text-[11px] font-bold shadow max-w-[115px] truncate">{p.name.split(' ').slice(-1)[0]}</div>
-        </div>
-      )) : (
-        <div className="px-4 py-2 rounded-full bg-black/25 border border-dashed border-white/30 text-[11px] font-bold text-white/70">Empty {label} Slot</div>
-      )}
     </div>
   );
 }
