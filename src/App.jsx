@@ -140,9 +140,40 @@ const getPositionNeedScore = (club, pos, cfg) => {
   return 0.65;
 };
 
-const getBotCeilingForLot = (club, player, cfg, profile, ceilingsRef) => {
+const getRequiredRemainingBudget = (club, cfg) => {
+  const players = club.players || [];
+  const unmet = Object.keys(cfg.minSquad).reduce((n, k) => {
+    const c = players.filter((x) => x.pos === k).length;
+    return n + Math.max(0, cfg.minSquad[k] - c);
+  }, 0);
+  const stillNeeded = Math.max(cfg.minSize - players.length - 1, unmet - 1, 0);
+  return stillNeeded * 10;
+};
+
+const getSinglePlayerCap = (club, cfg, fallbackBudget = DEFAULT_PURSE) => {
+  const startingPurse = club.initialPurse || fallbackBudget || DEFAULT_PURSE;
+  const squadSize = (club.players || []).length;
+  const remainingSlots = Math.max(0, cfg.maxSize - squadSize);
+  const requiredReserve = getRequiredRemainingBudget(club, cfg);
+  const dynamicCapFactor =
+    remainingSlots <= 5 ? 0.20 :
+    remainingSlots <= 8 ? 0.25 :
+    0.30;
+
+  return Math.max(
+    0,
+    Math.min(
+      startingPurse * 0.30,
+      (club.purse || 0) * 0.35,
+      (club.purse || 0) - requiredReserve,
+      startingPurse * dynamicCapFactor
+    )
+  );
+};
+
+const getBotCeilingForLot = (club, player, cfg, profile, ceilingsRef, round = 1, fallbackBudget = DEFAULT_PURSE) => {
   const squadCount = (club.players || []).length;
-  const key = `${club.id}:${player.id}:${squadCount}`;
+  const key = `${club.id}:${player.id}:r${round}:s${squadCount}`;
   if (ceilingsRef.current[key] != null) return ceilingsRef.current[key];
 
   const baseVal = getPlayerValueLakh(player);
@@ -155,10 +186,16 @@ const getBotCeilingForLot = (club, player, cfg, profile, ceilingsRef) => {
   const avgBudgetPerSlot = (club.purse || 0) / remainingSlots;
   const disciplineFactor = Math.max(0.65, Math.min(1.35, (avgBudgetPerSlot / 75) * profile.budgetDiscipline));
 
-  const ceiling = Math.max(
-    player.base || 10,
-    Math.round(baseVal * starFactor * needFactor * disciplineFactor * (0.9 + Math.random() * 0.2))
+  const rawCeiling = Math.round(
+    baseVal * starFactor * needFactor * disciplineFactor * (0.9 + Math.random() * 0.2)
   );
+  const singlePlayerCap = getSinglePlayerCap(club, cfg, fallbackBudget);
+  const basePrice = player.base || 10;
+
+  const ceiling = singlePlayerCap < basePrice
+    ? 0
+    : Math.max(basePrice, Math.min(rawCeiling, Math.floor(singlePlayerCap)));
+
   ceilingsRef.current[key] = ceiling;
   return ceiling;
 };
@@ -729,7 +766,15 @@ export default function App() {
     clubIds.forEach((cid) => {
       const clubObj = ISL_CLUBS.find((c) => c.id === cid);
       if (!clubObj) return;
-      teams[cid] = { ...clubObj, purse, spent: 0, players: [], lineup: {}, ownerUid: ownerMap[cid] || null };
+      teams[cid] = {
+        ...clubObj,
+        initialPurse: purse,
+        purse,
+        spent: 0,
+        players: [],
+        lineup: {},
+        ownerUid: ownerMap[cid] || null,
+      };
     });
     return teams;
   };
@@ -946,7 +991,15 @@ export default function App() {
       return notify('This club is already taken!', 'error');
     }
     const clubObj = ISL_CLUBS.find((c) => c.id === clubId);
-    teamsCopy[clubId] = { ...clubObj, purse: auctionState.budget, spent: 0, players: [], lineup: {}, ownerUid: user.uid };
+    teamsCopy[clubId] = {
+      ...clubObj,
+      initialPurse: auctionState.budget,
+      purse: auctionState.budget,
+      spent: 0,
+      players: [],
+      lineup: {},
+      ownerUid: user.uid,
+    };
     try {
       await updateDoc(roomRef, { teams: teamsCopy, [`presence.${user.uid}`]: Date.now() });
       setSelectedClubId(clubId);
@@ -968,7 +1021,15 @@ export default function App() {
         .sort(() => 0.5 - Math.random())
         .slice(0, needed);
       available.forEach((clubObj) => {
-        teamsCopy[clubObj.id] = { ...clubObj, purse: auctionState.budget, spent: 0, players: [], lineup: {}, ownerUid: null };
+        teamsCopy[clubObj.id] = {
+          ...clubObj,
+          initialPurse: auctionState.budget,
+          purse: auctionState.budget,
+          spent: 0,
+          players: [],
+          lineup: {},
+          ownerUid: null,
+        };
       });
     }
     try {
@@ -1218,27 +1279,53 @@ export default function App() {
     botTimeoutRef.current = setTimeout(() => {
       const latest = auctionStateRef.current;
       if (!latest || latest.status !== 'live' || syncedNow() >= (latest.endsAt || 0) - 800) return;
+
       const liveCfg = MODE_CONFIG[latest.gameFormat || 'full'];
       const livePlayer = latest.queue?.[latest.currentIndex];
       if (!livePlayer) return;
+
       const nextBid = getNextBidAmount(latest.currentBid, Boolean(latest.highestBidder), livePlayer);
       const totalMs = (latest.round === 2 ? 8 : liveCfg.turnDuration) * 1000;
       const msLeft = Math.max(0, (latest.endsAt || 0) - syncedNow());
       const progress = 1 - Math.min(1, msLeft / totalMs);
+      const baseVal = getPlayerValueLakh(livePlayer);
+      const hasRivalBid = Boolean(latest.highestBidder);
 
       const scoredBots = Object.values(latest.teams || {})
         .filter((t) => !t.ownerUid)
         .map((bot) => {
+          if (nextBid > (bot.purse || 0)) return null;
           if (!canClubBid(bot, livePlayer, nextBid, latest.highestBidder, liveCfg).ok) return null;
-          const profile = getBotProfile(bot.id, botProfilesRef);
-          const ceiling = getBotCeilingForLot(bot, livePlayer, liveCfg, profile, botCeilingsRef);
-          const rivalryBump = latest.highestBidder && latest.highestBidder !== bot.id ? 1.05 : 1.0;
 
-          if (nextBid > ceiling * rivalryBump) return null;
-          if (!latest.highestBidder && progress < 0.25 && Math.random() > profile.lateChance) return null;
+          const profile = getBotProfile(bot.id, botProfilesRef);
+          const ceiling = getBotCeilingForLot(
+            bot,
+            livePlayer,
+            liveCfg,
+            profile,
+            botCeilingsRef,
+            latest.round || 1,
+            latest.budget || DEFAULT_PURSE
+          );
+          if (ceiling <= 0) return null;
+
+          const singlePlayerCap = getSinglePlayerCap(bot, liveCfg, latest.budget || DEFAULT_PURSE);
+          const rivalryBump =
+            hasRivalBid && latest.highestBidder !== bot.id && nextBid <= baseVal * 1.35
+              ? 1.03
+              : 1.0;
+
+          const effectiveCeiling = Math.min(
+            Math.floor(ceiling * rivalryBump),
+            Math.floor(singlePlayerCap),
+            bot.purse || 0
+          );
+
+          if (nextBid > effectiveCeiling) return null;
+          if (!hasRivalBid && progress < 0.25 && Math.random() > profile.lateChance) return null;
 
           const needScore = getPositionNeedScore(bot, livePlayer.pos, liveCfg);
-          const purseRatio = (bot.purse || 0) / Math.max(1, latest.budget || DEFAULT_PURSE);
+          const purseRatio = (bot.purse || 0) / Math.max(1, bot.initialPurse || latest.budget || DEFAULT_PURSE);
           const priority =
             needScore * 45 +
             profile.aggression * 22 +
@@ -1256,8 +1343,17 @@ export default function App() {
         placeBid(chosen.id);
       }
     }, delay);
+
     return () => clearTimeout(botTimeoutRef.current);
-  }, [screen, auctionState?.status, auctionState?.currentIndex, auctionState?.highestBidder, auctionState?.currentBid, isHost, mode]);
+  }, [
+    screen,
+    auctionState?.status,
+    auctionState?.currentIndex,
+    auctionState?.highestBidder,
+    auctionState?.currentBid,
+    isHost,
+    mode,
+  ]);
 
   const activeSlots = FORMATION_SLOTS[formation] || FORMATION_SLOTS['4-3-3'];
 
