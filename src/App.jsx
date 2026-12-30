@@ -114,6 +114,55 @@ const FORMATION_SLOTS = {
   ],
 };
 
+const AI_PROFILES = [
+  { id: 'marquee_hunter',  label: 'Marquee Hunter',  aggression: 1.18, starMult: 1.25, needMult: 1.15, budgetDiscipline: 0.88, lateChance: 0.70 },
+  { id: 'budget_builder',  label: 'Budget Builder',  aggression: 0.85, starMult: 0.80, needMult: 1.10, budgetDiscipline: 1.22, lateChance: 0.30 },
+  { id: 'tactical_builder',label: 'Tactical Builder',aggression: 1.02, starMult: 0.95, needMult: 1.35, budgetDiscipline: 1.05, lateChance: 0.50 },
+  { id: 'big_spender',     label: 'Big Spender',     aggression: 1.22, starMult: 1.15, needMult: 1.05, budgetDiscipline: 0.82, lateChance: 0.75 },
+  { id: 'balanced',        label: 'Balanced',        aggression: 1.00, starMult: 1.00, needMult: 1.15, budgetDiscipline: 1.00, lateChance: 0.50 },
+];
+
+const getBotProfile = (clubId, profilesRef) => {
+  if (!profilesRef.current[clubId]) {
+    const hash = [...clubId].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+    profilesRef.current[clubId] = AI_PROFILES[hash % AI_PROFILES.length];
+  }
+  return profilesRef.current[clubId];
+};
+
+const getPositionNeedScore = (club, pos, cfg) => {
+  const players = club.players || [];
+  const count = players.filter((p) => p.pos === pos).length;
+  const minReq = cfg.minSquad?.[pos] || 0;
+  const maxReq = cfg.maxSquad?.[pos] || 6;
+  if (count < minReq) return 1 + (minReq - count) * 0.25;
+  if (count >= maxReq) return 0.2;
+  return 0.65;
+};
+
+const getBotCeilingForLot = (club, player, cfg, profile, ceilingsRef) => {
+  const squadCount = (club.players || []).length;
+  const key = `${club.id}:${player.id}:${squadCount}`;
+  if (ceilingsRef.current[key] != null) return ceilingsRef.current[key];
+
+  const baseVal = getPlayerValueLakh(player);
+  const posNeed = getPositionNeedScore(club, player.pos, cfg);
+  const isMarquee = baseVal >= 150;
+  const starFactor = isMarquee ? profile.starMult : 1;
+  const needFactor = 0.75 + posNeed * 0.35 * profile.needMult;
+
+  const remainingSlots = Math.max(1, cfg.maxSize - squadCount);
+  const avgBudgetPerSlot = (club.purse || 0) / remainingSlots;
+  const disciplineFactor = Math.max(0.65, Math.min(1.35, (avgBudgetPerSlot / 75) * profile.budgetDiscipline));
+
+  const ceiling = Math.max(
+    player.base || 10,
+    Math.round(baseVal * starFactor * needFactor * disciplineFactor * (0.9 + Math.random() * 0.2))
+  );
+  ceilingsRef.current[key] = ceiling;
+  return ceiling;
+};
+
 export const getRealisticBasePrice = (p) => {
   if (typeof p.baseLakh === 'number' && p.baseLakh > 0) return p.baseLakh;
   if (typeof p.valueLakh === 'number' && p.valueLakh > 0) {
@@ -434,6 +483,8 @@ export default function App() {
   const clockOffsetRef = useRef(0);
   const timerRef = useRef(null);
   const botTimeoutRef = useRef(null);
+  const botProfilesRef = useRef({});
+  const botCeilingsRef = useRef({});
   const lotClosedRef = useRef(false);
   const autoRejoinAttemptedRef = useRef(false);
   const [passedLot, setPassedLot] = useState(false);
@@ -668,6 +719,8 @@ export default function App() {
     setAuctionState(null);
     setPresenceMap({});
     setCustomLineups({});
+    botProfilesRef.current = {};
+    botCeilingsRef.current = {};
     setScreen('home');
   };
 
@@ -794,6 +847,8 @@ export default function App() {
     setIsHost(true);
     setInspectedClubId(selectedClubId);
     setCustomLineups({});
+    botProfilesRef.current = {};
+    botCeilingsRef.current = {};
     clockOffsetRef.current = 0;
     setAuctionState({
       status: 'live', gameFormat, lobbySize, round: 1, unsoldQueue: [],
@@ -834,6 +889,8 @@ export default function App() {
       setIsHost(true);
       setInspectedClubId(selectedClubId);
       setCustomLineups({});
+      botProfilesRef.current = {};
+      botCeilingsRef.current = {};
       clockOffsetRef.current = 0;
       setAuctionState(roomData);
       setPresenceMap(roomData.presence);
@@ -1157,7 +1214,7 @@ export default function App() {
     if (screen !== 'auction' || !auctionState || auctionState.status !== 'live') return;
     if (mode === 'multiplayer' && !isHost) return;
 
-    const delay = 1100 + Math.random() * 1400;
+    const delay = 1050 + Math.random() * 1450;
     botTimeoutRef.current = setTimeout(() => {
       const latest = auctionStateRef.current;
       if (!latest || latest.status !== 'live' || syncedNow() >= (latest.endsAt || 0) - 800) return;
@@ -1165,18 +1222,39 @@ export default function App() {
       const livePlayer = latest.queue?.[latest.currentIndex];
       if (!livePlayer) return;
       const nextBid = getNextBidAmount(latest.currentBid, Boolean(latest.highestBidder), livePlayer);
-      const eligible = Object.values(latest.teams)
+      const totalMs = (latest.round === 2 ? 8 : liveCfg.turnDuration) * 1000;
+      const msLeft = Math.max(0, (latest.endsAt || 0) - syncedNow());
+      const progress = 1 - Math.min(1, msLeft / totalMs);
+
+      const scoredBots = Object.values(latest.teams || {})
         .filter((t) => !t.ownerUid)
-        .filter((bot) => {
-          if (!canClubBid(bot, livePlayer, nextBid, latest.highestBidder, liveCfg).ok) return false;
-          const posCount = (bot.players || []).filter((p) => p.pos === livePlayer.pos).length;
-          const valBase = getPlayerValueLakh(livePlayer);
-          const urgencyBoost = !latest.highestBidder ? 25 : (posCount < liveCfg.minSquad[livePlayer.pos] ? 40 : -15);
-          const maxWilling = Math.max(livePlayer.base, valBase * (0.85 + Math.random() * 0.30) + urgencyBoost);
-          const softCap = (bot.players || []).length < 10 ? bot.purse * 0.30 : bot.purse * 0.55;
-          return nextBid <= Math.min(maxWilling, softCap);
-        });
-      if (eligible.length > 0) placeBid(eligible[Math.floor(Math.random() * eligible.length)].id);
+        .map((bot) => {
+          if (!canClubBid(bot, livePlayer, nextBid, latest.highestBidder, liveCfg).ok) return null;
+          const profile = getBotProfile(bot.id, botProfilesRef);
+          const ceiling = getBotCeilingForLot(bot, livePlayer, liveCfg, profile, botCeilingsRef);
+          const rivalryBump = latest.highestBidder && latest.highestBidder !== bot.id ? 1.05 : 1.0;
+
+          if (nextBid > ceiling * rivalryBump) return null;
+          if (!latest.highestBidder && progress < 0.25 && Math.random() > profile.lateChance) return null;
+
+          const needScore = getPositionNeedScore(bot, livePlayer.pos, liveCfg);
+          const purseRatio = (bot.purse || 0) / Math.max(1, latest.budget || DEFAULT_PURSE);
+          const priority =
+            needScore * 45 +
+            profile.aggression * 22 +
+            purseRatio * 18 +
+            Math.random() * 15;
+
+          return { bot, priority };
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.priority - a.priority);
+
+      if (scoredBots.length > 0) {
+        const topPool = scoredBots.slice(0, Math.min(2, scoredBots.length));
+        const chosen = topPool[Math.floor(Math.random() * topPool.length)].bot;
+        placeBid(chosen.id);
+      }
     }, delay);
     return () => clearTimeout(botTimeoutRef.current);
   }, [screen, auctionState?.status, auctionState?.currentIndex, auctionState?.highestBidder, auctionState?.currentBid, isHost, mode]);
@@ -1847,7 +1925,6 @@ export default function App() {
           </div>
         ) : (
           <div className="space-y-6">
-            {/* Club Selector Tabs (View Any Club's Squad & Pitch) */}
             <div className="flex gap-2 overflow-x-auto pb-1">
               {allTeamsList.map((team) => {
                 const active = inspectedTeam?.id === team.id;
@@ -1910,7 +1987,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Interactive Drag-and-Drop Pitch */}
             <div className="relative w-full max-w-4xl mx-auto rounded-3xl border-4 border-emerald-200/30 overflow-hidden shadow-2xl p-6 sm:p-10 bg-gradient-to-b from-emerald-800 via-emerald-700 to-emerald-800">
               <div className="absolute inset-x-0 top-1/2 h-0.5 bg-white/25" />
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 rounded-full border-2 border-white/25" />
@@ -1958,7 +2034,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Bench (Drop Here to Unslot) */}
             <div
               onDragOver={(e) => { if (canEditInspectedLineup) e.preventDefault(); }}
               onDrop={handleDropOnBench}
@@ -1994,7 +2069,6 @@ export default function App() {
               )}
             </div>
 
-            {/* Full Drafted Roster */}
             <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5">
               <h3 className="text-sm font-black text-white uppercase tracking-wider mb-4">
                 All Drafted Players ({(inspectedTeam?.players || []).length})
