@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /artifacts/{appId}/public/data/isl_rooms/{code} {
+      function isBid() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasAny(['currentBid', 'highestBidder'])
+          && request.resource.data.highestBidder != null;
+      }
+      function validBid() {
+        return resource.data.status == 'live'
+          && request.time.toMillis() < resource.data.endsAt
+          && (resource.data.highestBidder == null
+              ? request.resource.data.currentBid >= resource.data.currentBid
+              : request.resource.data.currentBid > resource.data.currentBid);
+      }
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.hostUid == request.auth.uid;
+      allow update: if request.auth != null
+        && request.resource.data.hostUid == resource.data.hostUid
+        && (!isBid() || validBid());
+
+      match /messages/{messageId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 240;
+      }
+
+      match /meta/presence {
+        allow read, write: if request.auth != null;
+      }
+    }
+  }
+}

@@ -2,14 +2,15 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Trophy, Users, Bot, Copy, Check, Play, Pause, SkipForward,
   Volume2, VolumeX, LogOut, Flame, Timer, Share2, Sparkles,
-  AlertCircle, Layers, X, ArrowRight, Radio, RotateCcw, Eye
+  AlertCircle, Layers, X, ArrowRight, Radio, RotateCcw, Eye, Send, MessageSquare
 } from 'lucide-react';
 import { initializeApp } from 'firebase/app';
 import {
   getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged
 } from 'firebase/auth';
 import {
-  getFirestore, doc, setDoc, updateDoc, onSnapshot, getDoc, runTransaction, deleteField
+  getFirestore, doc, setDoc, updateDoc, onSnapshot, getDoc, runTransaction, deleteField,
+  serverTimestamp, getDocFromServer, collection, addDoc, query, orderBy, limit
 } from 'firebase/firestore';
 
 // ============================================================================
@@ -18,7 +19,10 @@ import {
 let app = null;
 let auth = null;
 let db = null;
-const rawFirebaseConfig = typeof globalThis !== 'undefined' ? globalThis.__firebase_config : undefined;
+// Vite: set VITE_FIREBASE_CONFIG (the config as one line of JSON) in .env and in Vercel.
+let envFirebaseConfig;
+try { envFirebaseConfig = import.meta.env.VITE_FIREBASE_CONFIG; } catch { envFirebaseConfig = undefined; }
+const rawFirebaseConfig = envFirebaseConfig || globalThis.__firebase_config;
 const isFirebaseAvailable = Boolean(rawFirebaseConfig);
 
 if (isFirebaseAvailable) {
@@ -115,11 +119,11 @@ const FORMATION_SLOTS = {
 };
 
 const AI_PROFILES = [
-  { id: 'marquee_hunter',  label: 'Marquee Hunter',  aggression: 1.18, starMult: 1.25, needMult: 1.15, budgetDiscipline: 0.88, lateChance: 0.70 },
-  { id: 'budget_builder',  label: 'Budget Builder',  aggression: 0.85, starMult: 0.80, needMult: 1.10, budgetDiscipline: 1.22, lateChance: 0.30 },
-  { id: 'tactical_builder',label: 'Tactical Builder',aggression: 1.02, starMult: 0.95, needMult: 1.35, budgetDiscipline: 1.05, lateChance: 0.50 },
-  { id: 'big_spender',     label: 'Big Spender',     aggression: 1.22, starMult: 1.15, needMult: 1.05, budgetDiscipline: 0.82, lateChance: 0.75 },
-  { id: 'balanced',        label: 'Balanced',        aggression: 1.00, starMult: 1.00, needMult: 1.15, budgetDiscipline: 1.00, lateChance: 0.50 },
+  { id: 'marquee_hunter',   label: 'Marquee Hunter',   aggression: 1.18, starMult: 1.25, needMult: 1.15, budgetDiscipline: 0.88, lateChance: 0.70 },
+  { id: 'budget_builder',   label: 'Budget Builder',   aggression: 0.85, starMult: 0.80, needMult: 1.10, budgetDiscipline: 1.22, lateChance: 0.30 },
+  { id: 'tactical_builder', label: 'Tactical Builder', aggression: 1.02, starMult: 0.95, needMult: 1.35, budgetDiscipline: 1.05, lateChance: 0.50 },
+  { id: 'big_spender',      label: 'Big Spender',      aggression: 1.22, starMult: 1.15, needMult: 1.05, budgetDiscipline: 0.82, lateChance: 0.75 },
+  { id: 'balanced',         label: 'Balanced',         aggression: 1.00, starMult: 1.00, needMult: 1.15, budgetDiscipline: 1.00, lateChance: 0.50 },
 ];
 
 const getBotProfile = (clubId, profilesRef) => {
@@ -160,15 +164,13 @@ const getSinglePlayerCap = (club, cfg, fallbackBudget = DEFAULT_PURSE) => {
     remainingSlots <= 8 ? 0.25 :
     0.30;
 
-  return Math.max(
-    0,
-    Math.min(
-      startingPurse * 0.30,
-      (club.purse || 0) * 0.35,
-      (club.purse || 0) - requiredReserve,
-      startingPurse * dynamicCapFactor
-    )
+  const cap = Math.min(
+    startingPurse * 0.30,
+    (club.purse || 0) * 0.35,
+    (club.purse || 0) - requiredReserve,
+    startingPurse * dynamicCapFactor
   );
+  return Math.max(0, cap);
 };
 
 const getBotCeilingForLot = (club, player, cfg, profile, ceilingsRef, round = 1, fallbackBudget = DEFAULT_PURSE) => {
@@ -201,6 +203,7 @@ const getBotCeilingForLot = (club, player, cfg, profile, ceilingsRef, round = 1,
 };
 
 export const getRealisticBasePrice = (p) => {
+  if (typeof p.base === 'number' && p.base > 0) return p.base;
   if (typeof p.baseLakh === 'number' && p.baseLakh > 0) return p.baseLakh;
   if (typeof p.valueLakh === 'number' && p.valueLakh > 0) {
     if (p.valueLakh >= 300) return 75;
@@ -277,6 +280,24 @@ export const areAllClubsQuotaComplete = (teamsObj, cfg = MODE_CONFIG.full) => {
   return list.every((team) => (team.players?.length || 0) >= cfg.maxSize);
 };
 
+export const isAuctionOver = (teamsObj, cfg = MODE_CONFIG.full) => {
+  const list = Object.values(teamsObj || {});
+  if (list.length === 0) return false;
+  return list.every((t) => {
+    const n = t.players?.length || 0;
+    return n >= cfg.maxSize || (t.purse || 0) < 10 || (n >= cfg.minSize && (!t.ownerUid || t.done));
+  });
+};
+
+export const canAnyClubBid = (teamsObj, player, cfg) =>
+  Object.values(teamsObj || {}).some((t) => !t.done && canClubBid(t, player, player.base, null, cfg).ok);
+
+const slimClub = (c) => ({ id: c.id, name: c.name, short: c.short });
+const slimPlayer = (p) => ({
+  id: p.id, name: p.name, pos: p.pos, nat: p.nat, base: p.base,
+  valueLakh: p.valueLakh, club: p.club || null,
+});
+
 export const computeClubScores = (teamsObj) => {
   const list = Object.values(teamsObj || {});
   if (list.length === 0) return {};
@@ -287,9 +308,13 @@ export const computeClubScores = (teamsObj) => {
     const bench = [];
     let foreignOnPitch = 0;
     const posCount = { GK: 0, DEF: 0, MID: 0, FWD: 0 };
+    const chosen = new Set(Object.values(team.lineup || {}));
     for (const p of players) {
       const val = getPlayerValueLakh(p);
-      if (posCount[p.pos] < limits[p.pos] && !(p.nat === 'FOR' && foreignOnPitch >= MAX_PITCH_FOREIGNERS)) {
+      const starts = chosen.size > 0
+        ? chosen.has(p.id)
+        : posCount[p.pos] < limits[p.pos] && !(p.nat === 'FOR' && foreignOnPitch >= MAX_PITCH_FOREIGNERS);
+      if (starts) {
         xi.push({ ...p, val });
         posCount[p.pos] += 1;
         if (p.nat === 'FOR') foreignOnPitch += 1;
@@ -339,7 +364,7 @@ const buildAutoLineup = (players = [], formation = '4-3-3') => {
   for (const slot of slots) {
     if (lineup[slot.id]) continue;
     const fallback = sorted.find(
-      (p) => !used.has(p.id) && !(p.nat === 'FOR' && foreignCount >= MAX_PITCH_FOREIGNERS)
+      (p) => !used.has(p.id) && (p.pos === 'GK') === (slot.pos === 'GK') && !(p.nat === 'FOR' && foreignCount >= MAX_PITCH_FOREIGNERS)
     );
     if (fallback) {
       lineup[slot.id] = fallback.id;
@@ -377,28 +402,26 @@ export const normalizePlayers = (list) =>
     };
   });
 
-export const buildAuctionQueue = (playersList) => {
-  const byValueDesc = (a, b) => getPlayerValueLakh(b) - getPlayerValueLakh(a);
-  const ind = playersList.filter((p) => p.nat !== 'FOR').sort(byValueDesc);
-  const frn = playersList.filter((p) => p.nat === 'FOR').sort(byValueDesc);
-
-  const queue = [];
-  let i = 0;
-  let f = 0;
-  let expectInd = true;
-
-  while (i < ind.length || f < frn.length) {
-    if (expectInd) {
-      if (i < ind.length) queue.push(ind[i++]);
-      else queue.push(frn[f++]);
-    } else {
-      if (f < frn.length) queue.push(frn[f++]);
-      else queue.push(ind[i++]);
-    }
-    expectInd = !expectInd;
+const shuffle = (list) => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
   }
+  return a;
+};
 
-  return queue;
+export const buildAuctionQueue = (playersList) => {
+  const marquee = shuffle(playersList.filter((p) => p.base >= 75));
+  const rest = playersList.filter((p) => p.base < 75);
+  const sizes = { GK: 4, DEF: 10, MID: 10, FWD: 8 };
+  const piles = {};
+  Object.keys(sizes).forEach((pos) => { piles[pos] = shuffle(rest.filter((p) => p.pos === pos)); });
+  const queue = [...marquee];
+  while (Object.values(piles).some((x) => x.length)) {
+    Object.keys(sizes).forEach((pos) => queue.push(...piles[pos].splice(0, sizes[pos])));
+  }
+  return queue.map(slimPlayer);
 };
 
 export const autoFillShortClubs = (teamsObj, allPlayers, cfg) => {
@@ -411,7 +434,7 @@ export const autoFillShortClubs = (teamsObj, allPlayers, cfg) => {
 
   const pickPlayer = (pos, allowForeign) => {
     const idx = remainingPool.findIndex(
-      (p) => (!pos || p.pos === pos) && (allowForeign || p.nat !== 'FOR')
+      (p) => (!pos || (Array.isArray(pos) ? pos.includes(p.pos) : p.pos === pos)) && (allowForeign || p.nat !== 'FOR')
     );
     if (idx === -1) return null;
     return remainingPool.splice(idx, 1)[0];
@@ -431,19 +454,20 @@ export const autoFillShortClubs = (teamsObj, allPlayers, cfg) => {
           name: `Academy ${pos} ${academyCounter}`,
           pos, nat: 'IND', base: 10, baseLakh: 10, valueLakh: 10, club: team.name,
         };
-        team.players.push({ ...picked, price: 10 });
+        team.players.push({ ...slimPlayer(picked), price: 10 });
         team.purse = Math.max(0, (team.purse || 0) - 10);
         team.spent = (team.spent || 0) + 10;
       }
     }
     while (team.players.length < cfg.minSize) {
       const canAddForeign = team.players.filter((p) => p.nat === 'FOR').length < cfg.maxForeigners;
-      const picked = pickPlayer(null, canAddForeign) || {
+      const open = ['DEF', 'MID', 'FWD', 'GK'].filter((k) => team.players.filter((p) => p.pos === k).length < cfg.maxSquad[k]);
+      const picked = pickPlayer(open, canAddForeign) || {
         id: `acad-${tid}-${academyCounter++}`,
         name: `Academy Player ${academyCounter}`,
-        pos: 'MID', nat: 'IND', base: 10, baseLakh: 10, valueLakh: 10, club: team.name,
+        pos: open[0], nat: 'IND', base: 10, baseLakh: 10, valueLakh: 10, club: team.name,
       };
-      team.players.push({ ...picked, price: 10 });
+      team.players.push({ ...slimPlayer(picked), price: 10 });
       team.purse = Math.max(0, (team.purse || 0) - 10);
       team.spent = (team.spent || 0) + 10;
     }
@@ -509,6 +533,12 @@ export default function App() {
   const [roomCode, setRoomCode] = useState('');
   const [isHost, setIsHost] = useState(false);
 
+  const [chatMessages, setChatMessages] = useState([]);
+  const [chatInput, setChatInput] = useState('');
+  const [unreadChat, setUnreadChat] = useState(0);
+  const chatEndRef = useRef(null);
+  const sideTabRef = useRef('log');
+
   const [auctionState, setAuctionState] = useState(null);
   const [presenceMap, setPresenceMap] = useState({});
   const [presenceTick, setPresenceTick] = useState(0);
@@ -524,6 +554,7 @@ export default function App() {
   const botCeilingsRef = useRef({});
   const lotClosedRef = useRef(false);
   const autoRejoinAttemptedRef = useRef(false);
+  const audioRef = useRef(null);
   const [passedLot, setPassedLot] = useState(false);
   const [banner, setBanner] = useState(null);
 
@@ -536,6 +567,17 @@ export default function App() {
   useEffect(() => {
     mutedRef.current = muted;
   }, [muted]);
+
+  useEffect(() => {
+    sideTabRef.current = sideTab;
+    if (sideTab === 'chat') setUnreadChat(0);
+  }, [sideTab]);
+
+  useEffect(() => {
+    if (sideTab === 'chat') {
+      chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [chatMessages.length, sideTab]);
 
   useEffect(() => {
     return () => {
@@ -565,7 +607,9 @@ export default function App() {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
-      const ctx = new AudioCtx();
+      audioRef.current = audioRef.current || new AudioCtx();
+      const ctx = audioRef.current;
+      if (ctx.state === 'suspended') ctx.resume();
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.connect(gain);
@@ -660,9 +704,7 @@ export default function App() {
         setRoomCode(urlRoom);
         setJoinCodeInput(urlRoom);
         setAuctionState(data);
-        setPresenceMap(data.presence || {});
         setScreen(data.status === 'lobby' ? 'mp_lobby' : 'auction');
-        await updateDoc(roomRef, { [`presence.${user.uid}`]: Date.now() }).catch(() => {});
         notify(`Rejoined room ${urlRoom}!`, 'success');
       } catch (err) {
         console.error('Auto-rejoin error:', err);
@@ -683,14 +725,58 @@ export default function App() {
     window.history.replaceState({}, '', url.toString());
   }, [mode, roomCode]);
 
+  const presenceRef = (code) => doc(db, 'artifacts', appId, 'public', 'data', 'isl_rooms', code, 'meta', 'presence');
+
   useEffect(() => {
     if (mode !== 'multiplayer' || !roomCode || !user || !db) return;
-    const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'isl_rooms', roomCode);
-    const beat = () => updateDoc(roomRef, { [`presence.${user.uid}`]: Date.now() }).catch(() => {});
-    beat();
-    const hb = setInterval(beat, 10000);
-    const tick = setInterval(() => setPresenceTick((t) => t + 1), 5000);
-    return () => { clearInterval(hb); clearInterval(tick); };
+    const ref = presenceRef(roomCode);
+    const beat = () => setDoc(ref, { [user.uid]: serverTimestamp() }, { merge: true }).catch(() => {});
+    (async () => {
+      try {
+        const sent = Date.now();
+        await setDoc(ref, { [user.uid]: serverTimestamp() }, { merge: true });
+        const snap = await getDocFromServer(ref);
+        const server = snap.data()?.[user.uid]?.toMillis();
+        if (server) clockOffsetRef.current = Math.round(server - (sent + Date.now()) / 2);
+      } catch (err) {
+        console.error('Clock sync error:', err);
+      }
+    })();
+    const unsubscribe = onSnapshot(ref, (snap) => {
+      const map = {};
+      Object.entries(snap.data({ serverTimestamps: 'estimate' }) || {}).forEach(([uid, t]) => {
+        if (t?.toMillis) map[uid] = t.toMillis();
+      });
+      setPresenceMap(map);
+    });
+    const hb = setInterval(beat, 45000);
+    const tick = setInterval(() => setPresenceTick((t) => t + 1), 10000);
+    return () => { clearInterval(hb); clearInterval(tick); unsubscribe(); };
+  }, [mode, roomCode, user]);
+
+  useEffect(() => {
+    if (mode !== 'multiplayer' || !roomCode || !user || !db) {
+      setChatMessages([]);
+      setUnreadChat(0);
+      return;
+    }
+    const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', 'isl_rooms', roomCode, 'messages');
+    const q = query(msgsCol, orderBy('createdAt', 'asc'), limit(80));
+    let initialLoad = true;
+    const unsubscribe = onSnapshot(
+      q,
+      (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (!initialLoad && sideTabRef.current !== 'chat') {
+          const added = snap.docChanges().filter((c) => c.type === 'added' && c.doc.data()?.uid !== user.uid).length;
+          if (added > 0) setUnreadChat((u) => u + added);
+        }
+        initialLoad = false;
+        setChatMessages(list);
+      },
+      (err) => console.error('Chat listener error:', err)
+    );
+    return () => unsubscribe();
   }, [mode, roomCode, user]);
 
   const lastEventTsRef = useRef(0);
@@ -704,16 +790,7 @@ export default function App() {
         const data = snap.data();
         const prevState = auctionStateRef.current;
 
-        const refTs = data.lastAction?.ts || data.lastEvent?.ts;
-        if (refTs && Math.abs(refTs - Date.now()) < 60000) {
-          const rawOffset = refTs - Date.now();
-          if (Math.abs(rawOffset) > 1500) {
-            clockOffsetRef.current = Math.round(clockOffsetRef.current * 0.7 + rawOffset * 0.3);
-          }
-        }
-
         setAuctionState(data);
-        setPresenceMap(data.presence || {});
         setIsHost(data.hostUid === user.uid);
 
         if (data.status === 'live' && data.endsAt) {
@@ -747,14 +824,15 @@ export default function App() {
 
   const leaveRoom = async () => {
     if (mode === 'multiplayer' && roomCode && user && db) {
-      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'isl_rooms', roomCode);
-      await updateDoc(roomRef, { [`presence.${user.uid}`]: deleteField() }).catch(() => {});
+      await setDoc(presenceRef(roomCode), { [user.uid]: deleteField() }, { merge: true }).catch(() => {});
     }
     setMode('solo');
     setRoomCode('');
     setIsHost(false);
     setAuctionState(null);
     setPresenceMap({});
+    setChatMessages([]);
+    setUnreadChat(0);
     setCustomLineups({});
     botProfilesRef.current = {};
     botCeilingsRef.current = {};
@@ -783,8 +861,20 @@ export default function App() {
   const myClubId = useMemo(() => {
     if (!auctionState?.teams || !user) return selectedClubId;
     const found = Object.values(auctionState.teams).find((t) => t.ownerUid === user.uid);
-    return found ? found.id : selectedClubId;
-  }, [auctionState, user, selectedClubId]);
+    if (found) return found.id;
+    return mode === 'multiplayer' ? null : selectedClubId;
+  }, [auctionState, user, selectedClubId, mode]);
+
+  const isUidLive = (uid) => {
+    if (!uid) return false;
+    if (mode !== 'multiplayer' || uid === user?.uid) return true;
+    const lastSeen = presenceMap?.[uid];
+    return typeof lastSeen === 'number' && syncedNow() - lastSeen < 100000;
+  };
+
+  const liveUids = Object.values(auctionState?.teams || {}).map((t) => t.ownerUid).filter(isUidLive).sort();
+  const driverUid = isUidLive(auctionState?.hostUid) ? auctionState?.hostUid : liveUids[0];
+  const isBotDriver = mode !== 'multiplayer' || (Boolean(user) && driverUid === user.uid);
 
   useEffect(() => {
     if (!auctionState?.teams) return;
@@ -796,6 +886,28 @@ export default function App() {
   const myTeam = auctionState?.teams?.[myClubId] || null;
   const inspectedTeam = auctionState?.teams?.[inspectedClubId] || myTeam || null;
   const canEditInspectedLineup = Boolean(inspectedTeam && inspectedTeam.id === myClubId);
+
+  const sendChatMessage = async (e) => {
+    e?.preventDefault();
+    const text = chatInput.trim();
+    if (!text || mode !== 'multiplayer' || !roomCode || !user || !db) return;
+    const senderShort = myTeam?.short || (isHost ? 'HOST' : 'SPEC');
+    const senderColor = myTeam?.accent || '#f59e0b';
+    setChatInput('');
+    try {
+      const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', 'isl_rooms', roomCode, 'messages');
+      await addDoc(msgsCol, {
+        uid: user.uid,
+        senderShort,
+        senderColor,
+        text: text.slice(0, 240),
+        createdAt: serverTimestamp(),
+      });
+    } catch (err) {
+      console.error('Send chat error:', err);
+      notify('Could not send message.', 'error');
+    }
+  };
 
   const copyRoomCode = () => {
     if (!roomCode) return;
@@ -840,30 +952,29 @@ export default function App() {
   const handleDropOnSlot = (slotId) => {
     if (!canEditInspectedLineup || !inspectedTeam || !draggedPlayerId) return;
     const players = inspectedTeam.players || [];
-    const baseLineup = customLineups[inspectedTeam.id] || inspectedTeam.lineup || buildAutoLineup(players, formation);
-    const next = { ...baseLineup };
-
+    const next = { ...inspectedLineupMap };
     const prevSlot = Object.keys(next).find((k) => next[k] === draggedPlayerId);
     const targetPlayerId = next[slotId];
-
     if (prevSlot) {
-      if (targetPlayerId && targetPlayerId !== draggedPlayerId) {
-        next[prevSlot] = targetPlayerId;
-      } else {
-        delete next[prevSlot];
-      }
+      if (targetPlayerId && targetPlayerId !== draggedPlayerId) next[prevSlot] = targetPlayerId;
+      else delete next[prevSlot];
     }
     next[slotId] = draggedPlayerId;
-
     setDraggedPlayerId(null);
+
+    const byId = new Map(players.map((p) => [p.id, p]));
+    const slots = FORMATION_SLOTS[formation] || FORMATION_SLOTS['4-3-3'];
+    const wrongKeeper = slots.some((sl) => next[sl.id] != null && (byId.get(next[sl.id])?.pos === 'GK') !== (sl.pos === 'GK'));
+    if (wrongKeeper) return notify('Only a goalkeeper can play in goal.', 'error');
+    const foreigners = Object.values(next).filter((id) => byId.get(id)?.nat === 'FOR').length;
+    if (foreigners > MAX_PITCH_FOREIGNERS) return notify(`Max ${MAX_PITCH_FOREIGNERS} foreigners in the XI.`, 'error');
     saveClubLineup(inspectedTeam.id, next);
     notify('Updated pitch position!', 'success');
   };
 
   const handleDropOnBench = () => {
     if (!canEditInspectedLineup || !inspectedTeam || !draggedPlayerId) return;
-    const players = inspectedTeam.players || [];
-    const baseLineup = customLineups[inspectedTeam.id] || inspectedTeam.lineup || buildAutoLineup(players, formation);
+    const baseLineup = inspectedLineupMap;
     const prevSlot = Object.keys(baseLineup).find((k) => baseLineup[k] === draggedPlayerId);
     if (!prevSlot) return;
 
@@ -923,7 +1034,7 @@ export default function App() {
       hostUid: user.uid, budget, queue, currentIndex: 0, currentBid: queue[0].base,
       highestBidder: null, bidHistory: [], lotClosed: false, endsAt: now + turnSec * 1000,
       soldLog: [], teams: buildInitialTeams([selectedClubId], budget, { [selectedClubId]: user.uid }),
-      presence: { [user.uid]: now }, lastAction: null, createdAt: now,
+      lastAction: null, createdAt: now,
     };
 
     try {
@@ -938,7 +1049,7 @@ export default function App() {
       botCeilingsRef.current = {};
       clockOffsetRef.current = 0;
       setAuctionState(roomData);
-      setPresenceMap(roomData.presence);
+      setPresenceMap({});
       setScreen('mp_lobby');
       notify(`Room ${code} created! Share the code with friends.`, 'success');
     } catch (err) {
@@ -965,11 +1076,9 @@ export default function App() {
         return;
       }
       const data = snap.data();
-      await updateDoc(roomRef, { [`presence.${user.uid}`]: Date.now() }).catch(() => {});
       setMode('multiplayer');
       setRoomCode(cleanCode);
       setAuctionState(data);
-      setPresenceMap(data.presence || {});
       setScreen(data.status === 'lobby' ? 'mp_lobby' : 'auction');
       notify(`Joined room ${cleanCode}!`, 'success');
     } catch (err) {
@@ -983,30 +1092,28 @@ export default function App() {
   const claimClubInLobby = async (clubId) => {
     if (!roomCode || !user || !auctionState) return;
     const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'isl_rooms', roomCode);
-    const teamsCopy = { ...auctionState.teams };
-    Object.keys(teamsCopy).forEach((cid) => {
-      if (teamsCopy[cid].ownerUid === user.uid) delete teamsCopy[cid];
-    });
-    if (auctionState.teams[clubId]?.ownerUid && auctionState.teams[clubId].ownerUid !== user.uid) {
-      return notify('This club is already taken!', 'error');
-    }
     const clubObj = ISL_CLUBS.find((c) => c.id === clubId);
-    teamsCopy[clubId] = {
-      ...clubObj,
-      initialPurse: auctionState.budget,
-      purse: auctionState.budget,
-      spent: 0,
-      players: [],
-      lineup: {},
-      ownerUid: user.uid,
-    };
     try {
-      await updateDoc(roomRef, { teams: teamsCopy, [`presence.${user.uid}`]: Date.now() });
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(roomRef);
+        const data = snap.data();
+        if (!data || data.status !== 'lobby') throw new Error('The auction has already started.');
+        const teams = { ...data.teams };
+        if (teams[clubId]?.ownerUid && teams[clubId].ownerUid !== user.uid) throw new Error('This club is already taken!');
+        Object.keys(teams).forEach((cid) => {
+          if (teams[cid].ownerUid === user.uid) delete teams[cid];
+        });
+        teams[clubId] = {
+          ...clubObj, initialPurse: data.budget, purse: data.budget, spent: 0,
+          players: [], lineup: {}, ownerUid: user.uid,
+        };
+        tx.update(roomRef, { teams });
+      });
       setSelectedClubId(clubId);
       setInspectedClubId(clubId);
       notify(`You selected ${clubObj.name}!`, 'success');
     } catch (err) {
-      console.error(err);
+      notify(err.message || 'Could not select club.', 'error');
     }
   };
 
@@ -1032,6 +1139,7 @@ export default function App() {
         };
       });
     }
+    if (Object.keys(teamsCopy).length < 2) return notify('At least 2 clubs are needed.', 'error');
     try {
       const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'isl_rooms', roomCode);
       const liveCfg = MODE_CONFIG[auctionState.gameFormat || gameFormat];
@@ -1050,7 +1158,7 @@ export default function App() {
 
   const placeBid = async (clubId, customBidAmount = null) => {
     const latest = auctionStateRef.current;
-    if (!latest || latest.status !== 'live') return;
+    if (!clubId || !latest || latest.status !== 'live') return;
     const now = syncedNow();
 
     if (mode === 'multiplayer' && roomCode && db) {
@@ -1069,8 +1177,14 @@ export default function App() {
           const liveCfg = MODE_CONFIG[data.gameFormat || 'full'];
           const livePlayer = data.queue?.[data.currentIndex];
           const team = data.teams?.[clubId];
-          if (!livePlayer || !team) return;
-          const nextBid = customBidAmount || getNextBidAmount(data.currentBid, Boolean(data.highestBidder), livePlayer);
+          if (!livePlayer || !team || team.done) return;
+          if (team.ownerUid ? team.ownerUid !== user.uid : !Object.values(data.teams).some((t) => t.ownerUid === user.uid) && data.hostUid !== user.uid) return;
+          const minBid = getNextBidAmount(data.currentBid, Boolean(data.highestBidder), livePlayer);
+          const nextBid = customBidAmount || minBid;
+          if (nextBid < minBid) {
+            if (clubId === myClubId) rejectReason = 'The price moved. Tap again.';
+            return;
+          }
           const check = canClubBid(team, livePlayer, nextBid, data.highestBidder, liveCfg);
           if (!check.ok) {
             if (clubId === myClubId) rejectReason = check.reason;
@@ -1082,7 +1196,7 @@ export default function App() {
           };
           const resetMs = (data.round === 2 ? 8 : liveCfg.bidResetTime) * 1000;
           const candidateEndsAt = txNow + resetMs;
-          const newEndsAt = Math.min(candidateEndsAt, (data.endsAt || candidateEndsAt) + resetMs);
+          const newEndsAt = Math.max(data.endsAt || 0, candidateEndsAt);
           tx.update(roomRef, {
             currentBid: nextBid, highestBidder: clubId,
             bidHistory: [newBidEntry, ...(data.bidHistory || [])].slice(0, 12),
@@ -1106,8 +1220,10 @@ export default function App() {
       const liveCfg = MODE_CONFIG[prev.gameFormat || 'full'];
       const livePlayer = prev.queue?.[prev.currentIndex];
       const team = prev.teams?.[clubId];
-      if (!livePlayer || !team) return prev;
-      const nextBid = customBidAmount || getNextBidAmount(prev.currentBid, Boolean(prev.highestBidder), livePlayer);
+      if (!livePlayer || !team || team.done) return prev;
+      const minBid = getNextBidAmount(prev.currentBid, Boolean(prev.highestBidder), livePlayer);
+      const nextBid = customBidAmount || minBid;
+      if (nextBid < minBid) return prev;
       const check = canClubBid(team, livePlayer, nextBid, prev.highestBidder, liveCfg);
       if (!check.ok) {
         if (clubId === myClubId) soloRejectReason = check.reason;
@@ -1120,7 +1236,7 @@ export default function App() {
       };
       const resetMs = (prev.round === 2 ? 8 : liveCfg.bidResetTime) * 1000;
       const candidateEndsAt = now + resetMs;
-      const newEndsAt = Math.min(candidateEndsAt, (prev.endsAt || candidateEndsAt) + resetMs);
+      const newEndsAt = Math.max(prev.endsAt || 0, candidateEndsAt);
       return {
         ...prev, currentBid: nextBid, highestBidder: clubId,
         bidHistory: [newBidEntry, ...(prev.bidHistory || [])].slice(0, 12),
@@ -1130,6 +1246,17 @@ export default function App() {
     });
     if (soloRejectReason) notify(soloRejectReason, 'error');
     if (soloDidBid) playSound('bid', mutedRef.current);
+  };
+
+  const finishMySquad = async () => {
+    if (!myClubId) return;
+    setAuctionState((prev) => (prev?.teams?.[myClubId]
+      ? { ...prev, teams: { ...prev.teams, [myClubId]: { ...prev.teams[myClubId], done: true } } }
+      : prev));
+    if (mode === 'multiplayer' && roomCode && db) {
+      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'isl_rooms', roomCode);
+      await updateDoc(roomRef, { [`teams.${myClubId}.done`]: true }).catch(() => notify('Could not save.', 'error'));
+    }
   };
 
   const finalizeLot = async () => {
@@ -1154,55 +1281,45 @@ export default function App() {
         teamsCopy[winnerId].players = teamsCopy[winnerId].players || [];
         teamsCopy[winnerId].purse = (teamsCopy[winnerId].purse || 0) - soldPrice;
         teamsCopy[winnerId].spent = (teamsCopy[winnerId].spent || 0) + soldPrice;
-        teamsCopy[winnerId].players.push({ ...livePlayer, price: soldPrice });
-        logCopy.unshift({ status: 'SOLD', player: livePlayer, club: teamsCopy[winnerId], price: soldPrice });
-        eventPayload = { type: 'SOLD', player: livePlayer, club: teamsCopy[winnerId], price: soldPrice, ts: nowTs };
+        teamsCopy[winnerId].players.push({ ...slimPlayer(livePlayer), price: soldPrice });
+        logCopy.unshift({ status: 'SOLD', player: livePlayer, club: slimClub(teamsCopy[winnerId]), price: soldPrice });
+        eventPayload = { type: 'SOLD', player: livePlayer, club: slimClub(teamsCopy[winnerId]), price: soldPrice, ts: nowTs };
       } else {
         if (currentRound === 1) unsoldCopy.push({ ...livePlayer, base: getHalfBasePrice(livePlayer.base) });
         logCopy.unshift({ status: 'UNSOLD', player: livePlayer, club: null, price: 0 });
         eventPayload = { type: 'UNSOLD', player: livePlayer, club: null, price: 0, ts: nowTs };
       }
 
-      if (areAllClubsQuotaComplete(teamsCopy, liveCfg)) {
-        return {
-          patch: {
-            teams: autoFillShortClubs(teamsCopy, playerPool, liveCfg),
-            soldLog: logCopy, lastEvent: eventPayload, bidHistory: [],
-            status: 'finished', lotClosed: true, endsAt: 0,
-          },
-          eventPayload,
-        };
+      const finish = () => ({
+        patch: {
+          teams: autoFillShortClubs(teamsCopy, playerPool, liveCfg),
+          soldLog: logCopy, lastEvent: eventPayload, bidHistory: [], highestBidder: null,
+          status: 'finished', lotClosed: true, endsAt: 0,
+        },
+        eventPayload,
+      });
+      if (isAuctionOver(teamsCopy, liveCfg)) return finish();
+
+      let queue = data.queue;
+      let round = currentRound;
+      let nextIndex = data.currentIndex + 1;
+      let unsold = unsoldCopy;
+      for (;;) {
+        while (nextIndex < queue.length && !canAnyClubBid(teamsCopy, queue[nextIndex], liveCfg)) nextIndex += 1;
+        if (nextIndex < queue.length) break;
+        if (round !== 1 || unsold.length === 0) return finish();
+        round = 2;
+        queue = unsold;
+        unsold = [];
+        nextIndex = 0;
       }
 
-      const nextIndex = data.currentIndex + 1;
-      if (nextIndex >= data.queue.length) {
-        if (currentRound === 1 && unsoldCopy.length > 0) {
-          return {
-            patch: {
-              teams: teamsCopy, soldLog: logCopy, lastEvent: eventPayload, bidHistory: [],
-              round: 2, queue: unsoldCopy, unsoldQueue: [], currentIndex: 0,
-              currentBid: unsoldCopy[0].base, highestBidder: null, lotClosed: false, endsAt: nowTs + 8000,
-            },
-            eventPayload,
-          };
-        }
-        return {
-          patch: {
-            teams: autoFillShortClubs(teamsCopy, playerPool, liveCfg),
-            soldLog: logCopy, lastEvent: eventPayload, bidHistory: [],
-            status: 'finished', lotClosed: true, endsAt: 0,
-          },
-          eventPayload,
-        };
-      }
-
-      const nextPlayer = data.queue[nextIndex];
       return {
         patch: {
-          teams: teamsCopy, soldLog: logCopy, unsoldQueue: unsoldCopy,
+          teams: teamsCopy, soldLog: logCopy, unsoldQueue: unsold, queue, round,
           lastEvent: eventPayload, bidHistory: [], currentIndex: nextIndex,
-          currentBid: nextPlayer.base, highestBidder: null, lotClosed: false,
-          endsAt: nowTs + (currentRound === 2 ? 8 : liveCfg.turnDuration) * 1000,
+          currentBid: queue[nextIndex].base, highestBidder: null, lotClosed: false,
+          endsAt: nowTs + (round === 2 ? 8 : liveCfg.turnDuration) * 1000,
         },
         eventPayload,
       };
@@ -1260,11 +1377,11 @@ export default function App() {
   useEffect(() => {
     if (screen !== 'auction' || !auctionState || auctionState.status === 'finished') return;
     const cfg = MODE_CONFIG[auctionState.gameFormat || 'full'];
-    if (areAllClubsQuotaComplete(auctionState.teams, cfg)) {
+    if (isBotDriver && !auctionState.highestBidder && isAuctionOver(auctionState.teams, cfg)) {
       const filled = autoFillShortClubs(auctionState.teams, playerPool, cfg);
       commitState({ teams: filled, status: 'finished', lotClosed: true, endsAt: 0 });
     }
-  }, [screen, auctionState?.status, auctionState?.teams, auctionState?.gameFormat]);
+  }, [screen, auctionState?.status, auctionState?.teams, auctionState?.gameFormat, auctionState?.highestBidder, isBotDriver]);
 
   useEffect(() => {
     setPassedLot(false);
@@ -1273,85 +1390,101 @@ export default function App() {
 
   useEffect(() => {
     if (screen !== 'auction' || !auctionState || auctionState.status !== 'live') return;
-    if (mode === 'multiplayer' && !isHost) return;
+    if (!isBotDriver) return;
 
-    const delay = 1050 + Math.random() * 1450;
-    botTimeoutRef.current = setTimeout(() => {
-      const latest = auctionStateRef.current;
-      if (!latest || latest.status !== 'live' || syncedNow() >= (latest.endsAt || 0) - 800) return;
+    let cancelled = false;
+    const scheduleNext = () => {
+      if (cancelled) return;
+      const delay = 1050 + Math.random() * 1450;
+      botTimeoutRef.current = setTimeout(async () => {
+        if (cancelled) return;
+        const latest = auctionStateRef.current;
+        if (!latest || latest.status !== 'live' || syncedNow() >= (latest.endsAt || 0) - 800) {
+          scheduleNext();
+          return;
+        }
 
-      const liveCfg = MODE_CONFIG[latest.gameFormat || 'full'];
-      const livePlayer = latest.queue?.[latest.currentIndex];
-      if (!livePlayer) return;
+        const liveCfg = MODE_CONFIG[latest.gameFormat || 'full'];
+        const livePlayer = latest.queue?.[latest.currentIndex];
+        if (!livePlayer) {
+          scheduleNext();
+          return;
+        }
 
-      const nextBid = getNextBidAmount(latest.currentBid, Boolean(latest.highestBidder), livePlayer);
-      const totalMs = (latest.round === 2 ? 8 : liveCfg.turnDuration) * 1000;
-      const msLeft = Math.max(0, (latest.endsAt || 0) - syncedNow());
-      const progress = 1 - Math.min(1, msLeft / totalMs);
-      const baseVal = getPlayerValueLakh(livePlayer);
-      const hasRivalBid = Boolean(latest.highestBidder);
+        const nextBid = getNextBidAmount(latest.currentBid, Boolean(latest.highestBidder), livePlayer);
+        const totalMs = (latest.round === 2 ? 8 : liveCfg.turnDuration) * 1000;
+        const msLeft = Math.max(0, (latest.endsAt || 0) - syncedNow());
+        const progress = 1 - Math.min(1, msLeft / totalMs);
+        const baseVal = getPlayerValueLakh(livePlayer);
+        const hasRivalBid = Boolean(latest.highestBidder);
 
-      const scoredBots = Object.values(latest.teams || {})
-        .filter((t) => !t.ownerUid)
-        .map((bot) => {
-          if (nextBid > (bot.purse || 0)) return null;
-          if (!canClubBid(bot, livePlayer, nextBid, latest.highestBidder, liveCfg).ok) return null;
+        const scoredBots = Object.values(latest.teams || {})
+          .filter((t) => !t.ownerUid)
+          .map((bot) => {
+            if (nextBid > (bot.purse || 0)) return null;
+            if (!canClubBid(bot, livePlayer, nextBid, latest.highestBidder, liveCfg).ok) return null;
 
-          const profile = getBotProfile(bot.id, botProfilesRef);
-          const ceiling = getBotCeilingForLot(
-            bot,
-            livePlayer,
-            liveCfg,
-            profile,
-            botCeilingsRef,
-            latest.round || 1,
-            latest.budget || DEFAULT_PURSE
-          );
-          if (ceiling <= 0) return null;
+            const profile = getBotProfile(bot.id, botProfilesRef);
+            const ceiling = getBotCeilingForLot(
+              bot,
+              livePlayer,
+              liveCfg,
+              profile,
+              botCeilingsRef,
+              latest.round || 1,
+              latest.budget || DEFAULT_PURSE
+            );
+            if (ceiling <= 0) return null;
 
-          const singlePlayerCap = getSinglePlayerCap(bot, liveCfg, latest.budget || DEFAULT_PURSE);
-          const rivalryBump =
-            hasRivalBid && latest.highestBidder !== bot.id && nextBid <= baseVal * 1.35
-              ? 1.03
-              : 1.0;
+            const singlePlayerCap = getSinglePlayerCap(bot, liveCfg, latest.budget || DEFAULT_PURSE);
+            const rivalryBump =
+              hasRivalBid && latest.highestBidder !== bot.id && nextBid <= baseVal * 1.35
+                ? 1.03
+                : 1.0;
 
-          const effectiveCeiling = Math.min(
-            Math.floor(ceiling * rivalryBump),
-            Math.floor(singlePlayerCap),
-            bot.purse || 0
-          );
+            const effectiveCeiling = Math.min(
+              Math.floor(ceiling * rivalryBump),
+              Math.floor(singlePlayerCap),
+              bot.purse || 0
+            );
 
-          if (nextBid > effectiveCeiling) return null;
-          if (!hasRivalBid && progress < 0.25 && Math.random() > profile.lateChance) return null;
+            if (nextBid > effectiveCeiling) return null;
+            if (!hasRivalBid && progress < 0.25 && Math.random() > profile.lateChance) return null;
 
-          const needScore = getPositionNeedScore(bot, livePlayer.pos, liveCfg);
-          const purseRatio = (bot.purse || 0) / Math.max(1, bot.initialPurse || latest.budget || DEFAULT_PURSE);
-          const priority =
-            needScore * 45 +
-            profile.aggression * 22 +
-            purseRatio * 18 +
-            Math.random() * 15;
+            const needScore = getPositionNeedScore(bot, livePlayer.pos, liveCfg);
+            const purseRatio = (bot.purse || 0) / Math.max(1, bot.initialPurse || latest.budget || DEFAULT_PURSE);
+            const priority =
+              needScore * 45 +
+              profile.aggression * 22 +
+              purseRatio * 18 +
+              Math.random() * 15;
 
-          return { bot, priority };
-        })
-        .filter(Boolean)
-        .sort((a, b) => b.priority - a.priority);
+            return { bot, priority };
+          })
+          .filter(Boolean)
+          .sort((a, b) => b.priority - a.priority);
 
-      if (scoredBots.length > 0) {
-        const topPool = scoredBots.slice(0, Math.min(2, scoredBots.length));
-        const chosen = topPool[Math.floor(Math.random() * topPool.length)].bot;
-        placeBid(chosen.id);
-      }
-    }, delay);
+        if (scoredBots.length > 0) {
+          const topPool = scoredBots.slice(0, Math.min(2, scoredBots.length));
+          const chosen = topPool[Math.floor(Math.random() * topPool.length)].bot;
+          await placeBid(chosen.id, nextBid);
+        }
+        scheduleNext();
+      }, delay);
+    };
 
-    return () => clearTimeout(botTimeoutRef.current);
+    scheduleNext();
+    return () => {
+      cancelled = true;
+      clearTimeout(botTimeoutRef.current);
+    };
   }, [
     screen,
     auctionState?.status,
     auctionState?.currentIndex,
     auctionState?.highestBidder,
     auctionState?.currentBid,
-    isHost,
+    isBotDriver,
     mode,
   ]);
 
@@ -1361,7 +1494,9 @@ export default function App() {
     if (!inspectedTeam) return {};
     const players = inspectedTeam.players || [];
     const saved = customLineups[inspectedTeam.id] || inspectedTeam.lineup;
-    const base = saved && Object.keys(saved).length > 0 ? saved : buildAutoLineup(players, formation);
+    const slotIds = new Set((FORMATION_SLOTS[formation] || FORMATION_SLOTS['4-3-3']).map((x) => x.id));
+    const fits = saved && Object.keys(saved).length > 0 && Object.keys(saved).every((k) => slotIds.has(k));
+    const base = fits ? saved : buildAutoLineup(players, formation);
     const validIds = new Set(players.map((p) => p.id));
     const filtered = {};
     Object.entries(base).forEach(([slotId, pid]) => {
@@ -1687,14 +1822,6 @@ export default function App() {
   // ==========================================================================
   // RENDER: LIVE AUCTION ROOM, RANKINGS & PITCH VIEW
   // ==========================================================================
-  const nowPresenceTs = Date.now() + presenceTick * 0;
-  const isUidLive = (uid) => {
-    if (!uid) return false;
-    if (mode !== 'multiplayer') return true;
-    const lastSeen = presenceMap?.[uid] ?? auctionState?.presence?.[uid];
-    return typeof lastSeen === 'number' && nowPresenceTs - lastSeen < 25000;
-  };
-
   const allTeamsList = Object.values(auctionState?.teams || {});
   const humanTeams = allTeamsList.filter((t) => Boolean(t.ownerUid));
   const liveHumanCount = humanTeams.filter((t) => isUidLive(t.ownerUid)).length;
@@ -1730,7 +1857,7 @@ export default function App() {
               </div>
               <div className="text-[11px] text-slate-400">
                 {isFinished
-                  ? `All Clubs Completed (${activeCfg.maxSize} Quota)`
+                  ? 'Auction complete'
                   : `Lot ${Math.min((auctionState?.currentIndex || 0) + 1, auctionState?.queue?.length || 1)} / ${auctionState?.queue?.length || 0} • Round ${auctionState?.round || 1}`}
               </div>
             </div>
@@ -1752,7 +1879,12 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2">
-            {isHost && !isFinished && (
+            {!isFinished && myTeam && !myTeam.done && (myTeam.players || []).length >= activeCfg.minSize && (
+              <button onClick={finishMySquad} className="px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black cursor-pointer">
+                Finish my squad
+              </button>
+            )}
+            {(isHost || (mode === 'multiplayer' && isBotDriver)) && !isFinished && (
               <button
                 onClick={() => {
                   const resuming = auctionState.status === 'paused';
@@ -1807,7 +1939,7 @@ export default function App() {
                   <div className="text-center">
                     <Trophy className="w-14 h-14 text-amber-400 mx-auto mb-3" />
                     <h2 className="text-3xl font-black text-white mb-1">Auction Complete!</h2>
-                    <p className="text-slate-400 text-sm">Every club finished its quota. Final standings and full squads are ready.</p>
+                    <p className="text-slate-400 text-sm">Every club has its squad. Final standings and full squads are ready.</p>
                   </div>
 
                   <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/70">
@@ -1914,7 +2046,7 @@ export default function App() {
                             disabled={auctionState.status !== 'live' || passedLot || displayTimeLeft <= 0 || !check.ok}
                             className="sm:col-span-2 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-base transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-lg shadow-emerald-500/20"
                           >
-                            {auctionState.highestBidder === myClubId ? `Leading at ${formatCr(auctionState.currentBid)}` : auctionState.highestBidder ? `Bid ${formatCr(nextBidVal)} (+${formatCr(getBidStep(auctionState.currentBid))})` : `Open Bid at ${formatCr(currentPlayer.base)}`}
+                            {myClubId && auctionState.highestBidder === myClubId ? `Leading at ${formatCr(auctionState.currentBid)}` : auctionState.highestBidder ? `Bid ${formatCr(nextBidVal)} (+${formatCr(getBidStep(auctionState.currentBid))})` : `Open Bid at ${formatCr(currentPlayer.base)}`}
                           </button>
                           <button
                             onClick={() => placeBid(myClubId, jumpBidVal)}
@@ -1953,10 +2085,17 @@ export default function App() {
             </div>
 
             <div className="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-3xl flex flex-col overflow-hidden h-[590px]">
-              <div className="grid grid-cols-3 border-b border-slate-800 p-2 gap-1 bg-slate-950/60">
-                {[{ id: 'log', label: 'Sold Log' }, { id: 'clubs', label: 'Clubs' }, { id: 'queue', label: 'Upcoming' }].map((t) => (
-                  <button key={t.id} onClick={() => setSideTab(t.id)} className={`py-2 rounded-xl text-xs font-bold transition cursor-pointer ${sideTab === t.id ? 'bg-slate-800 text-emerald-400' : 'text-slate-400 hover:text-white'}`}>
+              <div className={`grid ${mode === 'multiplayer' ? 'grid-cols-4' : 'grid-cols-3'} border-b border-slate-800 p-2 gap-1 bg-slate-950/60`}>
+                {[
+                  { id: 'log', label: 'Sold' },
+                  { id: 'clubs', label: 'Clubs' },
+                  { id: 'queue', label: 'Next' },
+                  ...(mode === 'multiplayer' ? [{ id: 'chat', label: 'Chat', badge: unreadChat }] : []),
+                ].map((t) => (
+                  <button key={t.id} onClick={() => setSideTab(t.id)} className={`py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1 ${sideTab === t.id ? 'bg-slate-800 text-emerald-400' : 'text-slate-400 hover:text-white'}`}>
+                    {t.id === 'chat' && <MessageSquare className="w-3 h-3" />}
                     {t.label}
+                    {t.badge > 0 && <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 text-[9px] font-black">{t.badge}</span>}
                   </button>
                 ))}
               </div>
@@ -2016,7 +2155,47 @@ export default function App() {
                     <span className="text-xs font-black text-amber-300 shrink-0">{formatCr(p.base)}</span>
                   </div>
                 ))}
+                {sideTab === 'chat' && mode === 'multiplayer' && (
+                  <div className="space-y-2">
+                    {chatMessages.length > 0 ? chatMessages.map((m) => {
+                      const mine = m.uid === user?.uid;
+                      return (
+                        <div key={m.id} className={`rounded-2xl p-2.5 border text-xs ${mine ? 'bg-emerald-950/40 border-emerald-500/30 ml-4' : 'bg-slate-950/90 border-slate-800 mr-4'}`}>
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <span className="text-[10px] font-black uppercase" style={{ color: m.senderColor || '#fbbf24' }}>
+                              {m.senderShort || 'PLAYER'} {mine ? '(You)' : ''}
+                            </span>
+                          </div>
+                          <div className="text-slate-100 break-words">{m.text}</div>
+                        </div>
+                      );
+                    }) : (
+                      <div className="text-center text-xs text-slate-500 py-12">No messages yet. Say hi to the room!</div>
+                    )}
+                    <div ref={chatEndRef} />
+                  </div>
+                )}
               </div>
+              {sideTab === 'chat' && mode === 'multiplayer' && (
+                <form onSubmit={sendChatMessage} className="p-2.5 border-t border-slate-800 bg-slate-950/70 flex gap-2">
+                  <input
+                    type="text"
+                    maxLength={240}
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                    placeholder="Message room..."
+                    className="flex-1 bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!chatInput.trim()}
+                    className="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer disabled:opacity-40"
+                    title="Send"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                  </button>
+                </form>
+              )}
             </div>
           </div>
         ) : (
@@ -2098,6 +2277,11 @@ export default function App() {
                             key={slot.id}
                             onDragOver={(e) => { if (canEditInspectedLineup) e.preventDefault(); }}
                             onDrop={() => handleDropOnSlot(slot.id)}
+                            onClick={() => {
+                              if (!canEditInspectedLineup) return;
+                              if (draggedPlayerId) handleDropOnSlot(slot.id);
+                              else if (p) setDraggedPlayerId(p.id);
+                            }}
                             className={`flex flex-col items-center p-2 rounded-2xl transition ${canEditInspectedLineup ? 'hover:bg-black/20' : ''}`}
                           >
                             <div
@@ -2140,7 +2324,7 @@ export default function App() {
                   Bench / Substitutes ({pitchData.bench.length})
                 </h3>
                 {canEditInspectedLineup && (
-                  <span className="text-[11px] text-slate-400">Drag any player onto a pitch slot to swap or start</span>
+                  <span className="text-[11px] text-slate-400">Tap or drag a player, then a pitch slot</span>
                 )}
               </div>
               {pitchData.bench.length > 0 ? (
@@ -2150,6 +2334,8 @@ export default function App() {
                       key={p.id}
                       draggable={canEditInspectedLineup}
                       onDragStart={() => setDraggedPlayerId(p.id)}
+                      onClick={() => canEditInspectedLineup && setDraggedPlayerId(draggedPlayerId === p.id ? null : p.id)}
+                      style={draggedPlayerId === p.id ? { borderColor: '#34d399' } : undefined}
                       className={`bg-slate-950 border border-slate-800 rounded-2xl p-3 flex items-center justify-between ${canEditInspectedLineup ? 'cursor-grab active:cursor-grabbing hover:border-emerald-500/50' : ''}`}
                     >
                       <div>
@@ -2176,6 +2362,8 @@ export default function App() {
                       key={p.id}
                       draggable={canEditInspectedLineup}
                       onDragStart={() => setDraggedPlayerId(p.id)}
+                      onClick={() => canEditInspectedLineup && setDraggedPlayerId(draggedPlayerId === p.id ? null : p.id)}
+                      style={draggedPlayerId === p.id ? { borderColor: '#34d399' } : undefined}
                       className={`bg-slate-950 border border-slate-800 rounded-2xl p-3 flex items-center justify-between ${canEditInspectedLineup ? 'cursor-grab active:cursor-grabbing hover:border-amber-400/50' : ''}`}
                     >
                       <div>
