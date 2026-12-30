@@ -10,7 +10,7 @@ service cloud.firestore {
         return resource.data.status == 'live'
           && request.time.toMillis() < resource.data.endsAt
           && (resource.data.highestBidder == null
-              ? request.resource.data.currentBid >= resource.data.currentBid
+              ? request.resource.data.currentBid > 0
               : request.resource.data.currentBid > resource.data.currentBid);
       }
       allow read: if request.auth != null;
@@ -24,6 +24,7 @@ service cloud.firestore {
         allow create: if request.auth != null
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 240;
       }
 
